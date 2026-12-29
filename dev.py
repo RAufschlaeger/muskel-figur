@@ -9,7 +9,7 @@ python dev.py pruefen                  sucht nach Dateien, die nicht ins Reposit
 python dev.py bauen                    APK auf diesem Rechner bauen (braucht das Android SDK, docs/BAUEN.md)
 python dev.py aufs-handy               die gebaute APK per USB installieren (braucht adb)
 python dev.py auf-die-uhr [DATEI]      die App für die Uhr über WLAN installieren (braucht adb, docs/UHR.md)"""
-import base64, http.server, json, os, re, shutil, subprocess as sp, sys, webbrowser
+import base64, http.server, json, os, re, shutil, subprocess as sp, sys, time, webbrowser
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = "AndroidManifest.xml"
@@ -60,7 +60,10 @@ def now():
 
 def release(v):
     run("git", "tag", "-a", "v" + v, "-m", "Version " + v)
-    run("git", "push", "-u", "origin", "HEAD", "v" + v)
+    first = not out("git", "ls-remote", "--heads", "origin")
+    run("git", "push", "-u", "origin", "HEAD")
+    if first: time.sleep(20) # together with the very first push GitHub overlooks the tag, and there would be no release
+    run("git", "push", "origin", "v" + v)
     print(f"Version {v} ist hochgeladen. GitHub baut jetzt die APK, meist in ein paar Minuten. Den Stand siehst du im Repository unter Actions.")
 
 def version(v, what):
@@ -70,8 +73,12 @@ def version(v, what):
     if num(v) < num(now()): sys.exit(f"Die Version darf nicht niedriger sein als {now()}.")
     if out("git", "tag", "-l", "v" + v): sys.exit(f"Version {v} gibt es schon.")
     check(); run(sys.executable, "make.py", "--page", "build/vorschau.html")
-    more = num(v) > num(now()) # the same number where the files already carry it, but nobody has published it
-    m = re.sub(r'android:versionCode="(\d+)"', lambda x: f'android:versionCode="{int(x[1]) + more}"', text(MANIFEST)); m = re.sub(r'android:versionName="[\d.]+"', f'android:versionName="{v}"', m)
+    code = lambda t: int(re.search(r'android:versionCode="(\d+)"', t)[1])
+    tags = [t for t in out("git", "tag", "-l", "v*").split() if re.fullmatch(r"v\d+(\.\d+){1,2}", t)]; last = max(tags, key=lambda t: num(t[1:]), default="")
+    if last and num(v) < num(last[1:]): sys.exit(f"Veröffentlicht ist schon {last[1:]}. Nimm eine höhere Nummer.")
+    # the same number where the files already carry it but nobody has published it; always above what is out, also where older files came back into this folder
+    new = max(code(text(MANIFEST)) + (num(v) > num(now())), code(out("git", "show", last + ":" + MANIFEST)) + 1 if last else 0)
+    m = re.sub(r'android:versionCode="\d+"', f'android:versionCode="{new}"', text(MANIFEST)); m = re.sub(r'android:versionName="[\d.]+"', f'android:versionName="{v}"', m)
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f: f.write(m)
     run("git", "add", "-A"); run("git", "commit", "-m", f"Version {v}: {what}"); release(v)
 

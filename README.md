@@ -42,7 +42,7 @@ Entwickelt für das **Galaxy S24 Ultra** und die **Galaxy Watch 8**. Andere Ger�
 
 **Updates:** Beim ersten Start fragt die App, ob sie täglich bei GitHub nachsehen darf. Gibt es etwas Neues, zeigt sie eine Karte zum Antippen. Die passende Uhr-App steckt schon in der Handy-App: Tippe danach auf **Uhr aktualisieren**.
 
-Ausführlich, auch mit Obtainium: [Installieren und aktualisieren](docs/INSTALLIEREN.md)
+Ausführlich, auch mit Obtainium und einer Übersicht aller Dateien: [Installieren und aktualisieren](docs/INSTALLIEREN.md)
 
 ## Chat, nur wenn du willst
 

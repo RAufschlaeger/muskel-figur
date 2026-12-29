@@ -1,5 +1,7 @@
 # Backup auf deinem OpenClaw-Server
 
+> **Freiwillig.** Du brauchst das nur mit einem eigenen OpenClaw-Server. Ohne Backup läuft die App genauso.
+
 Die App sichert auf Wunsch alles, was sie speichert: Training, Einnahme, Gewicht, Uhr-Werte, Haltung, Fotos, importierte Daten und Chat. Nicht dabei sind Token und Passwörter. Sie nutzt dieselbe Adresse und dasselbe Token wie der Chat. Dafür braucht der Server einmal eine kleine Erweiterung.
 
 ## Einrichten

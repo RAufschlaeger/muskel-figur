@@ -62,7 +62,9 @@ jobs:
         with: { name: release, path: fertig }
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" fertig/Muskel-Figur.apk fertig/Muskel-Figur-Uhr.apk fertig/muskel-figur-backup.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes "$(git log -1 --format=%s "$GITHUB_REF_NAME")"
+        run: |
+          { git log -1 --format=%s "$GITHUB_REF_NAME"; sed "s#REPO/#https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/#g" .github/release-notes.md; } > notes.md
+          gh release create "$GITHUB_REF_NAME" fertig/Muskel-Figur.apk fertig/Muskel-Figur-Uhr.apk fertig/muskel-figur-backup.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file notes.md
   # The page in a browser, for pull requests.
   ui:
     if: github.event_name == 'pull_request'

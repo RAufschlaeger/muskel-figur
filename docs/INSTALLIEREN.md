@@ -1,5 +1,16 @@
 # Installieren und aktualisieren
 
+## Welche Datei brauche ich?
+
+Unter **Releases** liegen bei jeder Version diese Dateien:
+
+| Datei | Wofür |
+|---|---|
+| `Muskel-Figur.apk` | App fürs Handy. Für fast alle die einzige, die man braucht |
+| `Muskel-Figur-Uhr.apk` | App für die Uhr, nur beim ersten Mal: [App für die Uhr](UHR.md#installieren) |
+| `muskel-figur-backup.zip` | Erweiterung für einen eigenen OpenClaw-Server, nur für [Backups](BACKUP.md). Sie enthält nur Programmcode und gehört nicht aufs Handy |
+| Source code (zip, tar.gz) | Quellcode dieser Version, legt GitHub von selbst dazu. Nur zum [Mitmachen](../CONTRIBUTING.md) |
+
 ## Zum ersten Mal
 
 1. Öffne auf dem Handy die Seite dieses Repositorys und tippe auf **Releases**.
