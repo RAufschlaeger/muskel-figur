@@ -1,0 +1,18 @@
+# Never publish: keys, personal data
+*.pem
+*.jks
+*.keystore
+*.p12
+*.env
+*.csv
+Meine-Daten*
+personal/
+privat/
+# Made by the build
+/build/
+/assets/
+/test/out/
+*.apk
+__pycache__/
+.idea/
+.vscode/

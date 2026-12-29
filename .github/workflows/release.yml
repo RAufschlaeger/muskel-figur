@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Robert Aufschläger
+# SPDX-License-Identifier: MIT
+# Each push and each pull request is built as a test. A tag such as v2.3 also becomes a release with the signed APKs.
+name: APK
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+      - run: python dev.py pruefen
+      - run: python test/logic.py
+      - name: Version und Schlüssel prüfen
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { SIGNING_KEY: "${{ secrets.SIGNING_KEY }}" }
+        run: |
+          grep -q "android:versionName=\"${GITHUB_REF_NAME#v}\"" AndroidManifest.xml || { echo "::error::Tag und versionName passen nicht zusammen."; exit 1; }
+          test -n "$SIGNING_KEY" || { echo "::error::Das Secret SIGNING_KEY fehlt. Siehe docs/ENTWICKELN-WINDOWS.md"; exit 1; }
+      - name: APK bauen
+        env: { SIGNING_KEY: "${{ startsWith(github.ref, 'refs/tags/v') && secrets.SIGNING_KEY || '' }}" }
+        run: python make.py
+      - name: Signatur prüfen
+        run: for a in Muskel-Figur Muskel-Figur-Uhr; do "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose $a.apk || exit 1; done
+      - name: Erweiterung für Backups packen
+        run: cd openclaw-backup && zip -q ../muskel-figur-backup.zip index.js package.json openclaw.plugin.json
+      - uses: actions/upload-artifact@v6
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release
+          path: |
+            Muskel-Figur.apk
+            Muskel-Figur-Uhr.apk
+            muskel-figur-backup.zip
+          if-no-files-found: error
+          retention-days: 1
+  # Only this job may write, and only it runs for a tag.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v7
+        with: { name: release, path: fertig }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" fertig/Muskel-Figur.apk fertig/Muskel-Figur-Uhr.apk fertig/muskel-figur-backup.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes "$(git log -1 --format=%s "$GITHUB_REF_NAME")"
+  # The page in a browser, for pull requests.
+  ui:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt && playwright install --with-deps chromium
+      - run: python test/ui.py
