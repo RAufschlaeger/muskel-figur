@@ -5,7 +5,7 @@
 const flat = t => String(t).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
 const STOP = new Set(["mit", "und", "die", "der", "das", "auf", "heute", "gestern", "vorgestern", "kilo", "satz", "saetze", "wdh", "wiederholungen", "gemacht", "habe", "noch", "sekunden", "minuten", "trage", "bitte", "training", "uebung", "press", "heben", "strecken"]);
 // Other names for an exercise, where a shorter name of another one is part of them.
-const ALSO = { "trizeps-ueberkopf": ["Trizeps überkopf", "Überkopf Trizeps", "Trizepsstrecken"] };
+const ALSO = { "trizeps-ueberkopf": ["Trizeps überkopf", "Überkopf Trizeps", "Trizepsstrecken"], beinheben: ["Beinheben", "Leg Raises"], "fahrrad-crunch": ["Fahrrad Crunch", "Bicycle Crunches"], fersentippen: ["Fersentippen", "Heel Touches"], vierfuessler: ["Vierfüßler", "Bird Dog"], ausfallschritt: ["Ausfallschritt", "Lunges"], "side-plank": ["Side Planks", "Seitstütz"] };
 // The exercise that a phrase names: the longest full name in it, else the only one that shares a long word with it.
 function namedExercise(text) {
   const t = " " + flat(text) + " ", all = [...new Map(Object.values(catalog()).flat().map(e => [e.id, e])).values()], full = all.flatMap(e => [e.n, ...(ALSO[e.id] || [])].map(n => ({ e, n: flat(n) }))).filter(({ n }) => t.includes(" " + n + " ") || t.replace(/ /g, "").includes(n.replace(/ /g, "")) && n.length > 6).sort((a, b) => b.n.length - a.n.length);

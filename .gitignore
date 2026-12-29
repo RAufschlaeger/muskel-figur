@@ -6,6 +6,7 @@
 *.env
 *.csv
 Meine-Daten*
+*PRIVAT*
 personal/
 privat/
 # Made by the build

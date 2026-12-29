@@ -15,11 +15,11 @@ Krafttraining auf Android, mit Bedienung am Handgelenk. Ohne Konto, ohne Werbung
 ## Was sie kann
 
 - **Training:** vom Sperrbildschirm starten, Übung für Übung mit Sätzen und Pausen, bewegte Anleitungen, eigene Übungen
-- **Vorschläge:** mindestens 6 Übungen für ausgeruhte Muskeln, mit passenden Gewichten
-- **Überblick:** Bestwerte, Wochenziel, Wochenrückblick, Trends, ein Bild zum Teilen mit den beanspruchten Muskeln
+- **Vorschläge:** ein ganzes Training für ausgeruhte Muskeln, vom Aufwärmen am Boden bis zur Dehnung, für 45 bis 100 Minuten und mit passenden Gewichten. Auf Wunsch stellt es deine eigene KI zusammen
+- **Überblick:** Bestwerte, Wochenziel, Wochenrückblick, Trends und nach jedem Training ein Bild mit den beanspruchten Muskeln
 - **Uhr:** Satz speichern und Pause am Handgelenk
 - **Fitness:** Schritte, Schlaf, Puls, Gewicht und Aktivitäten aus Health Connect
-- **Alltag:** Haltungstipps, Haltungsfotos, Erinnerungen für Nahrungsergänzung und Tabletten
+- **Alltag:** Haltungstipps, Haltungsfotos, Erinnerungen für Nahrungsergänzung und Tabletten, nach Wochentagen oder alle paar Tage
 - **Freiwillig:** Chat mit deiner eigenen KI, Backup auf deinem eigenen Server
 
 ## Was du brauchst

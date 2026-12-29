@@ -11,7 +11,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -78,6 +80,10 @@ public final class Meds extends BroadcastReceiver {
                 i.time = o.getInt("time");
                 i.days = o.optInt("days", 127);
                 i.remind = o.optBoolean("remind", true);
+                i.every = o.optInt("every", 0);
+                try {
+                    if (i.every > 1) i.first = LocalDate.parse(o.optString("first"));
+                } catch (DateTimeParseException e) { /* then by weekdays */ }
                 items.add(i);
             }
             done = done(new JSONArray(text(c, "medlog")));

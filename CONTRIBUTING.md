@@ -42,15 +42,16 @@ Der Browser zeigt die App mit erfundenen Daten. F12 und das Gerätesymbol schalt
 1. **Eintragen** in `exercises.part.js`, in der passenden Gruppe: Kürzel, Name, Hinweis, Art, Muskeln.
 
 ```js
-["ausfallschritt", "Ausfallschritt", "Mit oder ohne Hanteln", "w", ["quads", "gesaess"]]
+["klimmzug", "Klimmzüge", "Neutraler Griff", "r", ["lat", "bizeps"]]
 ```
 
-   Die Art ist `w` (Wiederholungen und kg), `r` (Wiederholungen), `s` (Sekunden) oder `m` (Minuten). Der erste Muskel ist der Hauptmuskel. Die Kürzel der Muskeln stehen in `data.part.js`.
+   Die Art ist `w` (Wiederholungen und kg), `r` (Wiederholungen), `s` (Sekunden) oder `m` (Minuten). Der erste Muskel ist der Hauptmuskel. Die Kürzel der Muskeln stehen in `data.part.js`. Wird erst die eine und dann die andere Seite trainiert, gehört das Kürzel der Übung auch in `SIDED`.
 
 2. **Zeichnen** in `anim.part.js` unter `DRAW`: Start- und Endhaltung als Winkel. Kopiere eine ähnliche Übung und ändere sie. Was die Buchstaben bedeuten, steht oben in der Datei.
 3. **Erklären** in derselben Datei unter `HOW`: drei Schritte und ein Satz, worauf man achten soll. In eigenen Worten, nicht abgeschrieben.
 4. Bei Übungen mit Gewicht: ein Startwert in `load.part.js`, vorsichtig geschätzt.
-5. Ansehen: **Übungen**, deine Übung, **So geht es**. Die Uhr bekommt die Zeichnung von selbst.
+5. Große Übungen für mehrere Muskeln, Aufwärmen und Dehnen: in die Listen am Anfang von `day.part.js`. Alles andere kommt von selbst in die Vorschläge.
+6. Ansehen: **Übungen**, deine Übung, **So geht es**. Die Uhr bekommt die Zeichnung von selbst.
 
 ## Beispiel: eine neue Funktion
 
@@ -76,7 +77,7 @@ Kamera, Mitteilungen, Health Connect und die Uhr laufen nur auf echten Geräten.
 
 ```sh
 git add -A
-git commit -m "Neue Übung: Ausfallschritt"
+git commit -m "Neue Übung: Klimmzüge"
 git push -u origin meine-idee
 ```
 

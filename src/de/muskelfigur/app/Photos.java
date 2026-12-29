@@ -3,6 +3,7 @@
 package de.muskelfigur.app;
 
 import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -17,6 +18,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import org.json.JSONArray;
+import org.json.JSONException;
 
 /** The person's photos: small copies in the private folder of the app, without place or camera data. They are in no gallery and in no backup. */
 final class Photos {
@@ -121,6 +127,50 @@ final class Photos {
         b.compress(Bitmap.CompressFormat.JPEG, 85, o);
         return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
     }
+
+    /** Copies photos out of the app into the gallery, folder "Muskel Figur", and hands them on if wanted: [{id, name}]. Returns how many it were. */
+    static int out(MainActivity a, String json, boolean share) {
+        ArrayList<Uri> done = new ArrayList<>();
+        try {
+            JSONArray l = new JSONArray(json);
+            for (int n = 0; n < l.length(); n++) {
+                String id = l.getJSONObject(n).getString("id");
+                File f = file(a, id);
+                if (f == null || !f.exists()) continue;
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, l.getJSONObject(n).getString("name"));
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Muskel Figur");
+                v.put(MediaStore.MediaColumns.DATE_TAKEN, Long.parseLong(id)); // the id is the time
+                Uri to = a.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (to == null) throw new IOException();
+                try (OutputStream o = a.getContentResolver().openOutputStream(to)) {
+                    Files.copy(f.toPath(), o);
+                } catch (IOException | RuntimeException e) {
+                    a.getContentResolver().delete(to, null, null); // no empty picture stays behind
+                    throw e;
+                }
+                done.add(to);
+            }
+        } catch (IOException | JSONException | RuntimeException e) {
+            say(a, done.isEmpty() ? "Die Fotos ließen sich nicht speichern." : "Nicht alle Fotos ließen sich speichern.");
+            return 0;
+        }
+        if (done.isEmpty()) say(a, "Das Foto ist nicht mehr da.");
+        else if (!share) say(a, (done.size() == 1 ? "1 Foto" : done.size() + " Fotos") + " in der Galerie, Ordner Muskel Figur");
+        else {
+            boolean one = done.size() == 1;
+            Intent send = new Intent(one ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE).setType("image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (one) send.putExtra(Intent.EXTRA_STREAM, done.get(0)); else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, done);
+            ClipData clip = ClipData.newRawUri(null, done.get(0));
+            for (int n = 1; n < done.size(); n++) clip.addItem(new ClipData.Item(done.get(n)));
+            send.setClipData(clip);
+            a.runOnUiThread(() -> a.open(Intent.createChooser(send, "Foto teilen")));
+        }
+        return done.size();
+    }
+
+    private static void say(MainActivity a, String text) { a.runOnUiThread(() -> Toast.makeText(a, text, Toast.LENGTH_LONG).show()); }
 
     static void delete(Context c, String id) {
         File f = file(c, id);

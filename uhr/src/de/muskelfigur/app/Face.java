@@ -61,7 +61,7 @@ final class Face extends View {
     private String wrong = "", brief = "", note = "", key = "", picked = "r", kind = "", pressed, sent = "", screen = "";
     private double reps, weight; // reps are seconds or minutes where the exercise counts these
     private long began, restEnd, noteEnd, noteStart, savedAt = -10000, screenAt;
-    private boolean waiting, asking, awake, running;
+    private boolean waiting, asking, awake, running, each; // each: the set counts for each side
 
     Face(Context c, Tap tap) {
         super(c);
@@ -99,6 +99,7 @@ final class Face extends View {
         if (set != null && !next.equals(key)) {
             key = next;
             kind = step.optString("k");
+            each = step.optBoolean("each");
             picked = "r";
             reps = set.optDouble(kind.equals("s") || kind.equals("m") ? kind : "r", 10);
             weight = set.optDouble("w", 0);
@@ -190,7 +191,7 @@ final class Face extends View {
                 : step == null ? "Training läuft. Doppeltippen: Pause starten" : step.optString("n") + ", " + step.optString("label") + ", " + number(reps) + " " + unit() + (kind.equals("w") ? ", " + number(weight) + " Kilogramm" : "") + ". Doppeltippen: Satz fertig");
     }
 
-    private String unit() { return kind.equals("s") ? "Sek." : kind.equals("m") ? "Min." : "Wdh."; }
+    private String unit() { return kind.equals("s") ? each ? "Sek. je Seite" : "Sek." : kind.equals("m") ? "Min." : each ? "je Seite" : "Wdh."; }
 
     static String number(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v).replace('.', ','); }
 
@@ -436,7 +437,7 @@ final class Face extends View {
         paint.setTypeface(BOLD);
         paint.setTextSize(31);
         text(c, v, x, 140, Math.min(31, 31 * 57 / paint.measureText(v)), on ? ACCENT : WHITE, true, 90); // a number is never cut
-        text(c, unit, x, 154, 12, on ? ACCENT : SOFT, false, 58);
+        text(c, unit, x, 154, 12, on ? ACCENT : SOFT, false, kind.equals("w") ? 58 : 90);
         spots.add(new Spot(x - 33, 108, x + 33, 162, what));
     }
 

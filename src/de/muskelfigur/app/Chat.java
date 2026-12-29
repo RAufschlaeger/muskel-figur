@@ -18,6 +18,8 @@ import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -61,7 +63,7 @@ final class Chat {
         }
         if (!key.matches("[\\x21-\\x7E]*")) return "Der Schlüssel enthält ungültige Zeichen.";
         SharedPreferences.Editor e = p.edit().putString("kind", other ? "other" : "claw").putString("url", url).putString("model", model.trim()).putString("error", "");
-        if (!same) e.remove("told").remove("toldAt").remove("toldError").putString("models", "[]").putString("msgs", "[]").putString("sent", "").putString("id", String.valueOf(System.currentTimeMillis()));
+        if (!same) e.remove("errand-plan").remove("errand-pic").remove("errand-look").remove("told").remove("toldAt").remove("toldError").putString("models", "[]").putString("msgs", "[]").putString("sent", "").putString("id", String.valueOf(System.currentTimeMillis()));
         try {
             if (!key.isEmpty()) e.putString("key", lock(key));
         } catch (Exception x) {
@@ -122,6 +124,48 @@ final class Chat {
             }
             a.runOnUiThread(a::refresh);
         }).start();
+    }
+
+    private static final Set<String> OUT = ConcurrentHashMap.newKeySet();
+
+    /** What is asked apart from the talk: "plan", a suggestion for the training, "pic", the picture of a finished one, and "look", photos to describe. {busy, key, at, text, error}: the key says what the answer is for. */
+    static String errand(Context c, String what) {
+        try {
+            return new JSONObject(prefs(c).getString("errand-" + what, "{\"key\":\"\",\"at\":0,\"text\":\"\",\"error\":\"\"}")).put("busy", OUT.contains(what)).toString();
+        } catch (JSONException e) {
+            return "{\"busy\":false,\"key\":\"\",\"at\":0,\"text\":\"\",\"error\":\"\"}";
+        }
+    }
+
+    static void errandGo(MainActivity a, String what, String body, String key) {
+        Context c = a.getApplicationContext();
+        String url = prefs(c).getString("url", "");
+        boolean pic = what.equals("pic");
+        if (!pic && !what.equals("plan") && !what.equals("look") || url.isEmpty() || pic && !"claw".equals(prefs(c).getString("kind", "")) || !OUT.add(what)) return;
+        keep(c, what, key, "", what.equals("plan") ? "" : "Wurde unterbrochen."); // stands only if the phone ends the app meanwhile
+        new Thread(() -> {
+            String error = "", text = "";
+            try {
+                text = call(url, "/chat/completions", open(prefs(c).getString("key", "")), body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content");
+                if (pic) Cheer.fromAgent(c, text);
+                else if (text.trim().isEmpty() || text.length() > 20000) error = "Die Antwort war leer oder viel zu lang.";
+            } catch (UnknownHostException | ConnectException | SocketTimeoutException e) {
+                error = "Gerade nicht erreichbar." + (url.contains(".ts.net") ? " Ist Tailscale auf dem Handy an?" : "");
+            } catch (IOException e) {
+                error = e.getMessage() == null ? "Verbindung unterbrochen." : e.getMessage();
+            } catch (Exception e) {
+                error = "Die Antwort war nicht lesbar.";
+            }
+            if (url.equals(prefs(c).getString("url", ""))) keep(c, what, key, pic || !error.isEmpty() ? "" : text, error); // not if the service changed meanwhile
+            OUT.remove(what);
+            a.runOnUiThread(a::refresh);
+        }).start();
+    }
+
+    private static synchronized void keep(Context c, String what, String key, String text, String error) {
+        try {
+            prefs(c).edit().putString("errand-" + what, new JSONObject().put("key", key).put("at", System.currentTimeMillis()).put("text", text).put("error", error).toString()).commit();
+        } catch (JSONException e) { /* only texts */ }
     }
 
     private static void start(MainActivity a, String body, String mark) {

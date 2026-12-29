@@ -82,7 +82,10 @@ Kamera, Mitteilungen, Health Connect, Uhr und der echte Chat laufen nur auf den 
 |---|---|
 | `page.html` | Aussehen, Seiten Training, Übungen, Verlauf |
 | `exercises.part.js`, `anim.part.js` | Übungen, Zeichnungen und Anleitungen |
-| `plan.part.js` | Tagesvorschlag und Steigerung |
+| `plan.part.js`, `day.part.js` | Was ausgeruht ist, der Tagesvorschlag mit seiner Dauer, die Steigerung |
+| `ai.part.js` | Vorschlag von der eigenen KI: Frage, Prüfung der Antwort, Anzeige |
+| `look.part.js` | Fotos einordnen lassen, in die Galerie speichern und teilen |
+| `keep.part.js` | Trainingsbild speichern und an den Agenten schicken |
 | `load.part.js` | Startgewichte aus Alter, Körpergewicht und verwandten Übungen |
 | `health.part.js`, `tips.part.js` | Einnahme, Gewicht, Hinweise |
 | `fit.part.js` | Uhr-Werte, Trends und Aktivitäten |

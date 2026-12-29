@@ -115,7 +115,7 @@ final class Peer {
             JSONObject step = Coach.next(c);
             if (step != null) plan(c, o);
             o.put("done", sets(new JSONArray(Store.exercises(c))));
-            if (step != null) o.put("step", new JSONObject().put("id", step.getString("id")).put("m", step.optJSONArray("m")).put("no", step.optInt("no")).put("of", step.optInt("of")).put("key", Coach.key(c, step)).put("n", step.getString("n")).put("k", step.getString("k")).put("label", step.optString("label")).put("text", step.optString("text")).put("set", step.getJSONObject("set")));
+            if (step != null) o.put("step", new JSONObject().put("id", step.getString("id")).put("m", step.optJSONArray("m")).put("no", step.optInt("no")).put("of", step.optInt("of")).put("key", Coach.key(c, step)).put("n", step.getString("n")).put("k", step.getString("k")).put("label", step.optString("label")).put("text", step.optString("text")).put("each", step.optBoolean("each")).put("set", step.getJSONObject("set")));
             return o.toString();
         } catch (JSONException e) {
             return "{\"v\":1,\"run\":-1,\"rest\":0}";

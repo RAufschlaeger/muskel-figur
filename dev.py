@@ -40,7 +40,7 @@ def preview():
     except KeyboardInterrupt: pass
 
 # Names and contents that must never be published.
-BAD_NAMES = re.compile(r"\.(pem|jks|keystore|p12|apk|csv|env)$|meine-daten|(^|/)(personal|privat)/", re.I)
+BAD_NAMES = re.compile(r"\.(pem|jks|keystore|p12|apk|csv|env)$|meine-daten|(^|/)(personal|privat)/|-privat\b", re.I)
 BAD_TEXT = [("privater Schlüssel", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")), ("importierte eigene Daten", re.compile(r'^\s*\{\s*"app"\s*:\s*"muskel-figur"')),
             ("Tailscale-Adresse", re.compile(r"\b[\w-]+\.tail[0-9a-f]{4,}\.ts\.net", re.I)), ("Token", re.compile(r'"token"\s*:\s*"[0-9A-Za-z_-]{20,}"')), ("GitHub-Token", re.compile(r"\bgh[pousr]_[0-9A-Za-z]{30,}"))]
 

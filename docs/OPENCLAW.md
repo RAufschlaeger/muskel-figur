@@ -71,7 +71,9 @@ Der Assistent fragt nach Arbeitsbereich und Modell. Mit einem lokalen Modell, zu
 
 - Mit deinen Fragen gehen die Daten mit, die du in Schritt 5 gewählt hast.
 - Ist **Eingaben automatisch mitteilen** an, schickt die App ihm nach neuen Einträgen den aktuellen Stand. Er soll ihn in `muskel-figur.md` in seinem Arbeitsbereich ablegen. So weiß er auch außerhalb der App Bescheid.
-- Fotos sieht er nur, wenn du sie ihm schickst. Dafür braucht er ein Modell, das Bilder versteht. Bei Ollama zeigt `ollama show <modell>` dann „vision“.
+- Mit demselben Schalter bekommt er nach jedem Training die Zusammenfassung als Text und das Bild mit den beanspruchten Muskeln.
+- Unter **Fitness, Fotos** kannst du Haltungs- und Fortschrittsfotos von ihm einordnen lassen. Er bekommt die Fotos des Tages und zum Vergleich die vom letzten Mal. Ist er nicht erreichbar, wartet die Anfrage, und die App versucht es alle 3 Minuten, solange sie offen ist.
+- Andere Fotos sieht er nur, wenn du sie ihm schickst. Dafür braucht er ein Modell, das Bilder versteht. Bei Ollama zeigt `ollama show <modell>` dann „vision“.
 
 ## 5. Bilder in beide Richtungen
 
@@ -103,7 +105,21 @@ Schreib zum Beispiel „3 × 10 Rudern mit 40 kg“, „Ich wiege 72,4 kg“ ode
 
 Eingetragen wird erst, wenn du auf **Eintragen** tippst. Möglich sind nur Sätze bekannter Übungen, ein Gewicht und ein Haken bei Mitteln, die schon im Plan stehen. Mengen und Medikamente kann der Agent so nicht ändern.
 
-## 7. Erfolge vom Agenten
+## 7. Trainingsvorschlag vom Agenten
+
+Ist **Training und Verlauf** freigegeben, fragt die App deinen Agenten an Tagen ohne Training einmal nach einem Vorschlag für heute, und wieder, wenn du die Dauer oder die Muskeln änderst oder auf **Anderer Vorschlag** tippst. Bis er antwortet, steht dort der Vorschlag der App. Abschalten kannst du das unter dem Vorschlag auf der Seite **Übungen**.
+
+Er bekommt die Liste der Übungen, die letzten Trainings und die Pausen der Muskeln, und antwortet so:
+
+````
+```plan
+{"kurz":"Heute vor allem Beine und Rücken.","uebungen":[{"id":"kniebeugen","saetze":4,"grund":"4 Tage Pause"}]}
+```
+````
+
+Die App nimmt nur Übungen, die sie kennt, höchstens eine schwere Hebeübung und höchstens 4 Sätze je Übung, und gleicht die Dauer an. Gewichte und Wiederholungen rechnet sie selbst aus deinen letzten Sätzen. Passt die Antwort nicht, bleibt der Vorschlag der App.
+
+## 8. Erfolge vom Agenten
 
 Neue Bestwerte, Wochenziele und runde Zahlen erkennt die App selbst. Dein Agent darf zusätzlich etwas vorschlagen, im Chat oder wenn er nach neuen Einträgen den Stand bekommt:
 
@@ -129,6 +145,7 @@ Damit das auch ohne Chat klappt, muss **Eingaben automatisch mitteilen** an sein
 | „Hier ist das Bild“, aber keines da | Der Agent hat es angehängt. Schreib: „Zeichne es als SVG direkt in die Antwort“ |
 | Bild nicht gefunden (404) | Die Datei liegt nicht im Arbeitsbereich, oder der Pfad stimmt nicht |
 | Agent sieht kein Foto | Siehe Abschnitt 5 |
+| Gerade nicht erreichbar | Meist ist Tailscale auf dem Handy aus. Oben in der Statusleiste fehlt dann der Schlüssel |
 | Lange keine Antwort | Ein lokales Modell lädt beim ersten Mal. Die App wartet bis zu 10 Minuten |
 
 **Token ist irgendwo gelandet, wo es nicht hingehört?** Ersetze es und trage das neue in der App ein:

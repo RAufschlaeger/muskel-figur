@@ -32,7 +32,7 @@ function facts() {
     out.push(`KRAFTTRAINING, Einheiten pro Monat: ${months.map(x => `${MONTHS[x.getMonth()]} ${strengthIn(x.getFullYear(), x.getMonth())}`).join(", ")}.`);
     if (S.log.length) out.push("Letzte Krafttrainings:\n" + S.log.slice(0, 10).map(x => `- ${d(x.start)}: ${x.min} min${x.sel.length ? ", " + namesOf(x.sel) : ""}${(x.ex || []).length ? ". " + x.ex.map(e => `${e.n} ${setsText(e)}${e.note ? ` (${e.note})` : ""}`).join("; ") : ""}`).join("\n"));
     if (S.start) out.push(`Gerade läuft ein Training seit ${Math.round((Date.now() - S.start) / 60000)} min.`);
-    if (tipsOn()) { const p = taken() || suggested(); if (p.length) out.push(`${taken() ? "Übernommener Plan" : "Vorschlag der App"} für heute: ${p.map(e => e.n).join(", ")}.`); }
+    if (tipsOn()) { const p = taken() || dayPlan(); if (p.length) out.push(`${taken() ? "Übernommener Plan" : "Vorschlag der App"} für heute: ${p.map(e => e.n).join(", ")}.`); }
     const sport = F.sport.filter(x => kindOf(x) !== "Krafttraining"), near = sport.filter(x => daysAgo(x.at) < 21).slice(0, 15);
     if (near.length) out.push("AKTIVITÄTEN der letzten 3 Wochen:\n" + near.map(x => `- ${d(x.at)}: ${kindOf(x)}, ${Math.round((x.end - x.at) / 60000)} min${km(x.d)}${x.p ? `, Puls ${x.p}` : ""}`).join("\n"));
     const old = sport.filter(x => daysAgo(x.at) < 91), kinds = [...new Set(old.map(kindOf))];
@@ -45,7 +45,7 @@ function facts() {
     if (mean.length) out.push(`Schnitt der 4 Wochen davor: ${mean.map(([k, l]) => show(k, avg(l))).join(", ")}`);
     const w = H.weights, old = before(30); if (w.length) out.push(`GEWICHT: ${kilo(w[0].kg)} kg am ${dateOf(dayMs(w[0].day))}${old && old !== w[0] ? `, ${kilo(old.kg)} kg am ${dateOf(dayMs(old.day))}` : ""}${w.length > 2 ? ". Letzte Einträge: " + w.slice(0, 6).map(x => `${dateOf(dayMs(x.day))} ${kilo(x.kg)}`).join(", ") : ""}`);
   }
-  if (shares("meds") && H.meds.length) out.push("EINNAHME laut Plan:\n" + planned(H.day).map(m => `- ${m.name}${m.amount ? " " + m.amount : ""}, Vorschlag ${hm(m.time)}, heute ${took(m.id, H.day) ? "genommen" : "noch offen"}${(l => (l.length ? `, an ${l.filter(x => took(m.id, x)).length} von ${count(l.length, "Tag", "Tagen")} davor` : ""))(Array.from({ length: 7 }, (_, i) => shift(H.day, -1 - i)).filter(x => !m.from || x >= m.from))}`).join("\n"));
+  if (shares("meds") && H.meds.length) out.push("EINNAHME laut Plan:\n" + [...planned(H.day).map(m => `- ${m.name}${m.amount ? " " + m.amount : ""}${m.every > 1 ? `, alle ${m.every} Tage` : ""}, Vorschlag ${hm(m.time)}, heute ${took(m.id, H.day) ? "genommen" : "noch offen"}${(l => (l.length ? `, an ${l.filter(x => took(m.id, x)).length} von ${count(l.length, "Tag", "Tagen")} davor` : ""))(Array.from({ length: 7 }, (_, i) => shift(H.day, -1 - i)).filter(x => (!m.from || x >= m.from) && dueOn(m, x)))}`), ...H.meds.filter(m => m.every > 1 && !dueOn(m, H.day)).map(m => `- ${m.name}${m.amount ? " " + m.amount : ""}, ${rhythm(m)}, heute nicht`)].join("\n"));
   return out.join("\n\n");
 }
 const markOf = text => { let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) | 0; return String(h); };

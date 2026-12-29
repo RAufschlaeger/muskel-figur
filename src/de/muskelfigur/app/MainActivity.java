@@ -108,6 +108,8 @@ public final class MainActivity extends Activity implements SharedPreferences.On
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+        // Ended at the lock screen or on the watch: the page keeps the picture even while it is not in front.
+        if ("start".equals(key) && !shown && p.getLong("fresh", 0) != 0) web.evaluateJavascript("window.finished && finished()", null);
         if ("start".equals(key) || "medlog".equals(key) || "tapped".equals(key) || "watchSaid".equals(key) || "watchApp".equals(key)) refresh();
     }
 
@@ -320,6 +322,9 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         public String photoSave(String base64) { return Photos.save(a, base64); }
 
         @JavascriptInterface
+        public int photoOut(String json, boolean share) { return Photos.out(a, json, share); }
+
+        @JavascriptInterface
         public void photoDelete(String id) { Photos.delete(a, id); }
 
         @JavascriptInterface
@@ -435,19 +440,44 @@ public final class MainActivity extends Activity implements SharedPreferences.On
                     }));
         }
 
-        /** Saves a picture under Pictures, a table under Download, and opens the share sheet. */
+        /** Under Pictures or, for a table, under Download, each in a folder of the app. */
+        private Uri write(String base64, String name, String type) throws java.io.IOException {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            boolean picture = type.startsWith("image/");
+            v.put(MediaStore.MediaColumns.MIME_TYPE, type);
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, (picture ? "Pictures" : "Download") + "/Muskel Figur");
+            Uri uri = a.getContentResolver().insert(picture ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) throw new java.io.IOException();
+            try (OutputStream out = a.getContentResolver().openOutputStream(uri)) {
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+            }
+            return uri;
+        }
+
+        /** The picture of a finished training, without the share sheet. */
+        @JavascriptInterface
+        public boolean keep(String base64, String name) {
+            try {
+                write(base64, name, "image/png");
+                return true;
+            } catch (java.io.IOException | RuntimeException e) {
+                return false;
+            }
+        }
+
+        /** What is asked of the person's own AI apart from the talk (Chat.errand). */
+        @JavascriptInterface
+        public String errand(String what) { return Chat.errand(a, what); }
+
+        @JavascriptInterface
+        public void errandGo(String what, String body, String key) { Chat.errandGo(a, what, body, key); }
+
+        /** Saves a picture or a table, and opens the share sheet. */
         @JavascriptInterface
         public void share(String base64, String name, String type) {
             try {
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                boolean picture = type.startsWith("image/");
-                v.put(MediaStore.MediaColumns.MIME_TYPE, type);
-                v.put(MediaStore.MediaColumns.RELATIVE_PATH, (picture ? "Pictures" : "Download") + "/Muskel Figur");
-                Uri uri = a.getContentResolver().insert(picture ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                try (OutputStream out = a.getContentResolver().openOutputStream(uri)) {
-                    out.write(Base64.decode(base64, Base64.DEFAULT));
-                }
+                Uri uri = write(base64, name, type);
                 Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 send.setClipData(android.content.ClipData.newRawUri(null, uri));

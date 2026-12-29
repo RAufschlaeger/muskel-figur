@@ -5,12 +5,12 @@
 // who trains now and then; order of size as in common tables for beginners. Where the person has done something alike, that counts more than these.
 const START = {
   "incline-bank": [0.35, "b"], "incline-kh": [0.13, "h"], "floor-press": [0.15, "h"], butterfly: [0.3, "m"], "reverse-butterfly": [0.2, "m"], schulterdruecken: [0.25, "m"], seitheben: [0.06, "h"], "face-pulls": [0.15, "m"], schulterheben: [0.2, "h"],
-  rudern: [0.45, "m"], rueckenstrecker: [0, "m"], rdl: [0.45, "b"], kabelzug: [0.5, "m"], bizeps: [0.1, "h"], trizeps: [0.2, "m"], "trizeps-ueberkopf": [0.13, "o"], kniebeugen: [0.45, "b"], kreuzheben: [0.6, "b"], "hip-thrust": [0.5, "b"], "glute-bridge": [0.3, "b"], pallof: [0.1, "m"],
+  rudern: [0.45, "m"], rueckenstrecker: [0, "m"], rdl: [0.45, "b"], kabelzug: [0.5, "m"], bizeps: [0.1, "h"], trizeps: [0.2, "m"], "trizeps-ueberkopf": [0.13, "o"], kniebeugen: [0.45, "b"], kreuzheben: [0.6, "b"], "hip-thrust": [0.5, "b"], "glute-bridge": [0.3, "b"], beinpresse: [0.8, "m"], ausfallschritt: [0.08, "h"], beinbeuger: [0.25, "m"], pallof: [0.1, "m"],
 };
 const LEVELS = { low: [0.5, "Vorsichtig", "Neu dabei oder lange nicht trainiert"], mid: [1, "Mittel", "Du trainierst schon"], high: [1.3, "Kräftig", "Seit Jahren regelmäßig"] }, BAR = 20;
 const youth = age => age < 18, ageing = age => (age < 40 ? 1 : age < 50 ? 0.95 : age < 60 ? 0.9 : age < 70 ? 0.8 : 0.7);
 // {age, kg, level}. A weight that was noted in the last half year goes before the one from the form.
-const bodyOf = () => { const b = planOf().body; if (!b) return null; const w = H?.weights[0]; return { ...b, kg: w && w.day > shift(H.day, -183) ? w.kg : b.kg }; };
+const bodyOf = () => { const b = planOf().body; if (!b) return null; const w = H?.weights[0]; const kg = w && w.day > shift(H.day, -183) && w.kg > 0 ? w.kg : +b.kg; return kg > 0 && b.age > 0 ? { ...b, kg } : null; };
 // What the person moves, against the table: 1 is as in the table. From the best set of the last 4 months, as if 10 were done with 2 left (formula of Epley).
 function strengths(b) {
   const best = {}; for (const x of S.log) { if (daysAgo(x.start) > 120) break; for (const e of x.ex || []) if (START[e.id]?.[0]) for (const s of e.sets) if (s.w > 0 && s.r > 0) best[e.id] = Math.max(best[e.id] || 0, s.w * (1 + Math.min(s.r, 15) / 30) / 1.4); }

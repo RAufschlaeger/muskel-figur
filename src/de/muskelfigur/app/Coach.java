@@ -97,7 +97,7 @@ final class Coach {
         for (int n = 0; n < steps.length(); n++) {
             JSONObject s = steps.getJSONObject(n);
             if (!s.getString("id").equals(id) || same(s.getJSONObject("set"), set)) continue;
-            s.put("set", set).put("text", words(s.getString("k"), set)).remove("best");
+            s.put("set", set).put("text", words(s.getString("k"), set) + (s.optBoolean("each") ? " je Seite" : "")).remove("best");
         }
     }
 

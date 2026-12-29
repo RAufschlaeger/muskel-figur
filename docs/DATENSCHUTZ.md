@@ -1,6 +1,6 @@
 # Datenschutz
 
-Stand: Dezember 2026, ab Version 4.0
+Stand: Dezember 2026, ab Version 4.6
 
 **Kurz:** Alles bleibt auf deinem Handy. Es gibt kein Konto, keinen Server dieses Projekts, keine Werbung und keine Statistik. Der Entwickler bekommt keine Daten von dir, auch keine Absturzberichte.
 
@@ -9,7 +9,8 @@ Stand: Dezember 2026, ab Version 4.0
 | Was | Wo |
 |---|---|
 | Training, Einnahme, Gewicht, Alter für die Startgewichte, importierte Daten, Werte aus Health Connect | Speicher der App. Android kann ihn in dein eigenes Geräte-Backup aufnehmen |
-| Fotos | Speicher der App, nicht im Geräte-Backup und nicht in der Galerie. Ort und Kameradaten werden entfernt |
+| Fotos | Speicher der App, nicht im Geräte-Backup. Ort und Kameradaten werden entfernt. In die Galerie kommen sie nur, wenn du sie dort speicherst oder teilst |
+| Trainingsbilder, nach jedem Training von selbst | Galerie des Handys, Ordner „Muskel Figur“. Sicherst du deine Galerie in einer Cloud, landen sie auch dort. Abschalten: Schloss oben rechts, **Trainingsbild speichern** |
 | Bilder deines Agenten | Zwischenspeicher der App, nicht im Geräte-Backup. „Neu“ im Chat löscht sie |
 | Chat und Zugangsschlüssel | Speicher der App, nicht im Geräte-Backup. Der Schlüssel ist mit dem Android Keystore verschlüsselt |
 
@@ -21,7 +22,9 @@ Das sind auch Gesundheitsdaten. Deshalb ist alles, was sie verschickt, am Anfang
 |---|---|---|
 | Updates, wenn du es erlaubst oder selbst suchst | GitHub (Microsoft, USA) | deine IP-Adresse und die Anfrage nach der neuesten Version, keine Daten aus der App |
 | Chat, wenn du ihn einschaltest | der Server, den du einträgst | deine Nachrichten und die Daten, die du dafür freigibst |
-| Eingaben mitteilen, Teil des Chats, einzeln abschaltbar | derselbe Server | der aktuelle Stand der freigegebenen Daten nach neuen Einträgen |
+| Eingaben mitteilen, Teil des Chats, einzeln abschaltbar | derselbe Server, nur OpenClaw | der aktuelle Stand der freigegebenen Daten nach neuen Einträgen, nach einem Training auch dessen Zusammenfassung und Bild |
+| Fotos einordnen lassen, Teil des Chats | derselbe Server | die Fotos eines Tages und zum Vergleich die vom letzten Mal, nur auf deinen Tipp. Mit dem Schalter **Neue Fotos von selbst einordnen lassen** auch nach jeder Aufnahme, am Anfang aus |
+| Trainingsvorschlag von deiner KI, Teil des Chats, einzeln abschaltbar | derselbe Server | die letzten Trainings mit Bemerkungen, die letzten Sätze jeder Übung, wie lange Muskeln Pause hatten. Bei OpenClaw an, sobald du den Chat verbunden und **Training und Verlauf** freigegeben hast, bei anderen Servern erst mit dem Schalter |
 | Backup, wenn du es einschaltest | dein OpenClaw-Server | alles aus der App außer Schlüsseln und Passwörtern. Ohne Backup-Passwort kann es lesen, wer dort Administratorrechte hat |
 
 Lädst du die App oder schreibst du ein Issue, gilt die Datenschutzerklärung von GitHub. Issues sind öffentlich: Schreib dort nichts über deine Gesundheit.

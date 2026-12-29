@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.x509.oid import NameOID
 import datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-PARTS = ["defaults", "data", "exercises", "anim", "plan", "load", "health", "tips", "chat", "picture", "fit", "photo", "posture", "about", "backup", "rest", "coach", "best", "week", "camera", "entry", "win", "watch"]
+PARTS = ["defaults", "data", "exercises", "anim", "plan", "day", "ai", "keep", "load", "health", "tips", "chat", "picture", "fit", "photo", "look", "posture", "about", "backup", "rest", "coach", "best", "week", "camera", "entry", "win", "watch"]
 text = lambda f: open(f, encoding="utf-8").read()
 def page(to):
     data = "".join(text(p + ".part.js") for p in PARTS)
