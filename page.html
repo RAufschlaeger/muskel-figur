@@ -131,7 +131,7 @@ li::marker { color: var(--accent); font-weight: 700; }
 .row.fit b { color: var(--accent); }
 .plan { background: var(--box); border-radius: 16px; padding: 8px 16px; }
 .plan h3 { padding: 0; font-size: 17px; color: var(--ink); }
-.plan .row { border-top: 1px solid var(--track); }
+.plan .row { border-top: 1px solid var(--track); } .plan .medline .row { min-height: 52px; padding: 4px 0; } .plan .medline:first-child .row { border-top: 0; }
 .plan .row b, .label { color: var(--accent); }
 .plan > p { padding: 2px 0 10px; }
 .plan .two { display: flex; gap: 8px; margin-bottom: 8px; } .plan .two button { flex: 1 1 0; padding: 0 8px; justify-content: center; }
@@ -550,11 +550,11 @@ window.refresh = () => {
   if (!ui.medform) render();
 };
 window.show = to => { camStop(); ui.cam = null; const tab = to === "posture" ? "fit" : to === "week" || to === "wins" ? "log" : to; if (to === "wins") Object.assign(ui, { logview: "wins" }); if (to === "week") Object.assign(ui, { logview: "week", week: 0 }); Object.assign(ui, { tab, late: null, backup: null, posture: to === "posture", open: null, edit: null, ex: null, how: false, past: null, own: null, setup: false, body: null, medform: null, about: false, legal: false, chatset: null, photo: null, big: null, medinfo: null, medplan: false, medday: null }); render(); };
-document.getElementById("app").addEventListener("change", e => { if (e.target.dataset.m === "first") return render(); if (e.target.dataset.w === "day" && e.target.value) { ui.wday = e.target.value <= H.day ? e.target.value : H.day; ui.kg = null; render(); } });
+document.getElementById("app").addEventListener("change", e => { if (e.target.dataset.m === "first") return render(); if (e.target.dataset.remind && e.target.value) return remindAt(e.target.dataset.remind, e.target.value); if (e.target.dataset.w === "day" && e.target.value) { ui.wday = e.target.value <= H.day ? e.target.value : H.day; ui.kg = null; render(); } });
 // The phone's Back: true if the page had something to close.
 window.back = () => {
   if (closeWin()) return true;
-  if (ui.setup) ui.setup = false; else if (ui.body) ui.body = null; else if (ui.cam) { camStop(); ui.cam = null; } else if (ui.backup?.day) ui.backup = {}; else if (ui.backup) ui.backup = null; else if (ui.legal) ui.legal = false; else if (ui.about) ui.about = false; else if (ui.chatset) ui.chatset = null; else if (ui.photo) ui.photo = null; else if (ui.big) ui.big = null; else if (ui.adding && ui.tab === "chat") ui.adding = false; else if (ui.medform) ui.medform = null; else if (ui.medinfo) ui.medinfo = null; else if (ui.medplan) ui.medplan = false; else if (ui.medday) ui.medday = null; else if (ui.own) ui.own = null; else if (ui.ex && ui.how) ui.how = false; else if (ui.ex) ui.ex = null; else if (ui.past) ui.past = null; else if (ui.edit) ui.edit = null; else if (ui.open) ui.open = null; else if (ui.late) ui.late = null; else if (ui.posture) ui.posture = false; else if (ui.tab !== "train") ui.tab = "train"; else return false;
+  if (ui.setup) ui.setup = false; else if (ui.body) ui.body = null; else if (ui.cam) { camStop(); ui.cam = null; } else if (ui.backup?.day) ui.backup = {}; else if (ui.backup) ui.backup = null; else if (ui.legal) ui.legal = false; else if (ui.about) ui.about = false; else if (ui.chatset) ui.chatset = null; else if (ui.photo) ui.photo = null; else if (ui.big) ui.big = null; else if (ui.adding && ui.tab === "chat") ui.adding = false; else if (ui.medform) ui.medform = null; else if (ui.medinfo) ui.medinfo = null; else if (ui.medplan) ui.medplan = false; else if (ui.medday) ui.medday = null; else if (ui.own) ui.own = null; else if (ui.ex && ui.how) ui.how = false; else if (ui.ex) ui.ex = null; else if (ui.past) ui.past = null; else if (ui.edit) ui.edit = null; else if (ui.open) ui.open = null; else if (ui.late) ui.late = null; else if (ui.posture) ui.posture = ui.posture === "tips"; else if (ui.tab !== "train") ui.tab = "train"; else return false;
   render(); return true;
 };
 setInterval(() => { const t = document.getElementById("time"); if (t && S.start) t.textContent = running(Date.now() - S.start); }, 200);
@@ -570,7 +570,7 @@ if (!H.meds) save("meds", FIRST_MEDS.map(m => ({ ...m, from: H.day })));
 readHealth(); keepPast();
 refresh();
 if (location.hash === "#setup") { ui.setup = true; render(); } else if (location.hash) show(location.hash.slice(1));
-if (Q.lines && JSON.stringify(Q.lines) !== JSON.stringify(habitLines())) savePosture({}); // another week, or the other language
+if (postureOld()) savePosture({}); // another week, or the other language
 </script>
 </body>
 </html>

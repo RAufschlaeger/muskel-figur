@@ -30,12 +30,11 @@ function orderChips(m) {
 
 const healthPages = {
   meds() {
-    const all = planned(H.day), done = all.filter(m => took(m.id, H.day)).length, slots = new Map();
-    for (const m of all) slots.set(m.time, [...(slots.get(m.time) || []), m]);
+    const all = planned(H.day), done = all.filter(m => took(m.id, H.day)).length;
     const first = shift(H.day, -((new Date(dayMs(H.day)).getDay() + 6) % 7) - 21);
     return `<div class="page"><div class="top"><div class="grow"><div class="soft">Einnahme, ${dateOf(dayMs(H.day))}</div><h1>${!all.length ? "Nichts geplant" : done === all.length ? "Alles genommen" : `${done} von ${all.length}`}</h1></div><button class="disc" data-do="medplan" aria-label="Plan ändern">${icon("edit")}</button></div>
       ${S.allowed ? "" : `<button class="card" data-do="allow"><span class="grow"><b>Erinnerungen sind aus</b><div class="soft">Antippen und Mitteilungen erlauben</div></span>${icon("next")}</button>`}
-      ${[...slots.values()].map((l, i) => { const open = l.filter(m => !took(m.id, H.day)); return `<div class="plan"><div class="top" style="min-height:44px"><h3 class="grow">${slots.size > 1 ? `${i + 1}. Einnahme` : "Heute"}</h3>${open.length > 1 ? `<button class="link small label" data-do="medall" data-id="${open.map(m => m.id).join()}">Alle genommen</button>` : ""}</div>${l.map(m => medRow(m, H.day, "medtick")).join("")}</div>`; }).join("")}
+      ${all.length ? `<div class="plan">${all.map(m => medRow(m, H.day, "medtick")).join("")}</div>` : ""}
       ${(l => (l.length ? `<div class="plan"><h3 style="padding:8px 0">Heute nicht dran</h3>${l.map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><div class="soft">${esc(upper(rhythm(m)))}</div></span></div>`).join("")}</div>` : ""))(H.meds.filter(m => m.every > 1 && !dueOn(m, H.day)))}
       <h3>Letzte 4 Wochen</h3><div class="month">${WEEKDAYS.map(d => `<span class="soft small">${d}</span>`).join("")}${Array.from({ length: 28 }, (_, n) => shift(first, n)).map(day => { const p = planned(day), n = p.filter(m => took(m.id, day)).length, full = p.length && n === p.length; return `<button data-do="medday" data-id="${day}" class="${full ? "full" : ""}" ${day > H.day || !p.length && !H.log.some(e => e.day === day) ? "disabled" : ""} aria-label="${dateOf(dayMs(day))}, ${n} von ${p.length}"><i style="height:${p.length && !full ? n / p.length * 100 : 0}%"></i><span>${+day.slice(8)}</span></button>`; }).join("")}</div>
       ${H.log.length ? `<button class="second" data-do="medcsv">${icon("table")}CSV teilen</button>` : ""}
@@ -87,7 +86,7 @@ function weightChart() {
 const shareCsv = (rows, name) => { const cell = v => { v = String(v ?? ""); if (/^[=+@-]/.test(v)) v = "'" + v; return v.includes(CELL) || /["\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; Phone.share(btoa(unescape(encodeURIComponent("\ufeff" + rows.map(r => r.map(cell).join(CELL)).join("\r\n") + "\r\n"))), name, "text/csv"); };
 const german = day => (EN ? day : day.split("-").reverse().join("."));
 const healthActs = {
-  medtick(d) { tickMeds([d.id], H.day, !took(d.id, H.day)); render(); }, medall(d) { tickMeds(d.id.split(","), H.day, true); render(); }, medday(d) { ui.medday = d.id; render(); },
+  medtick(d) { tickMeds([d.id], H.day, !took(d.id, H.day)); render(); }, medday(d) { ui.medday = d.id; render(); },
   medpast(d) { tickMeds([d.id], ui.medday, !took(d.id, ui.medday)); render(); }, medplan() { ui.medplan = true; render(); },
   medform(d) { ui.medform = d.id ? { days: 127, ...med(d.id), ...(med(d.id).every > 1 ? { first: nextDue(med(d.id), took(d.id, H.day) ? shift(H.day, 1) : H.day) } : {}) } : { name: "", amount: "", hint: "", time: 480, days: 127, from: H.day }; render(); },
   medrhythm(d) { const m = ui.medform; if (d.to) { m.every = m.every > 1 ? m.every : 5; m.first = m.first >= H.day ? m.first : H.day; } else { delete m.every; delete m.first; } render(); },

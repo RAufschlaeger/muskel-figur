@@ -17,7 +17,7 @@ Strength training on Android, with controls on your wrist. No account, no ads, n
 - **Overview:** records, weekly goal, weekly review, trends, and after every workout a picture with the muscles used
 - **Watch:** save sets and rest on your wrist
 - **Fitness:** steps, sleep, pulse, weight and activities from Health Connect
-- **Daily life:** posture tips, posture photos, reminders for food supplements and tablets, by weekday or every few days
+- **Daily life:** posture tips with reminders (get up, look into the distance, walk, stretch), posture photos, reminders for food supplements and tablets, by weekday or every few days
 - **Optional:** chat with your own AI, typed or spoken, backup on your own server
 - **Languages:** German and English, on phone and watch. The app follows the language of your phone, or you choose one in the settings
 

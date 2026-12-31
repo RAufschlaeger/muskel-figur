@@ -63,6 +63,17 @@ final class MedPlan {
         return 0;
     }
 
+    /** What came due since the last look, but not longer ago than late. For small reminders that are not kept. */
+    static List<Item> rung(List<Item> items, long last, long now, long late, ZoneId z) {
+        List<Item> out = new ArrayList<>();
+        LocalDate day = dayOf(now, z);
+        for (Item i : items) {
+            long t = at(day, i.time, z);
+            if (i.remind && due(i, day) && t > Math.max(last, now - late) && t <= now) out.add(i);
+        }
+        return out;
+    }
+
     /** What stands in the notification now. */
     static List<Item> open(List<Item> items, Set<String> done, long now, ZoneId z) {
         List<Item> out = new ArrayList<>();

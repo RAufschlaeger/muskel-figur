@@ -16,6 +16,9 @@ The spacing between zinc, selenium and magnesium is not clearly proven. That is 
 ## Posture
 
 - German Social Accident Insurance (DGUV): [check-up for screen work](https://publikationen.dguv.de/widgets/pdf/download/article/4018), BG BAU: [screen work](https://www.bgbau.de/fileadmin/Medien-Objekte/Medien/Bausteine/a_023/a_023.pdf): distance, height, changing how you sit
+- DGUV: [lifting and carrying](https://dguv.de/medien/fb-handelundlogistik/pdf-dokumente/dguv-i-208-033_anhang4.pdf): close to the body, power from the legs, no twisting, both hands
+- VBG: [working healthily at the PC](https://cdn.vbg.de/media/55be614a4d5d4572b338fe7c27afad8b/dld:attachment/04.2026_Info_Gesund_arbeiten_am-PC.pdf): change how you sit, get up often, walk over instead of writing
+- Austrian health portal: [screen work](https://www.gesundheit.gv.at/leben/lebenswelt/beruf/arbeitsplatzgestaltung/bildschirmarbeit.html): breaks for the eyes, look out of the window
 - Slater and others, 2019: ["Sit Up Straight": Time to Re-evaluate](https://pubmed.ncbi.nlm.nih.gov/31366294/): no strong evidence for one right posture
 - Review from 2024: [stretching and strengthening for postural deviations](https://pmc.ncbi.nlm.nih.gov/articles/PMC11150224/): strengthening helped, stretching alone did not
 - Review from 2024: [exercises for forward head, rounded shoulders and hyperkyphosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10832142/)

@@ -93,7 +93,7 @@ The German names of the commands from before version 4.8 (`vorschau`, `pruefen`,
 | `health.part.js`, `tips.part.js` | Intake, weight, when to take something |
 | `fit.part.js` | Watch values, trends and activities |
 | `chat.part.js`, `picture.part.js`, `photo.part.js` | Chat, pictures in answers, own photos, sharing with the agent |
-| `posture.part.js` | Posture in daily life: habits and reminder |
+| `posture.part.js` | Posture in daily life: tips, habits and reminders (`Nudge.java` rings them) |
 | `backup.part.js`, `openclaw-backup/` | Backup: page in the app and extension for the server |
 | `rest.part.js`, `coach.part.js` | Rest between sets and guided workout |
 | `best.part.js`, `week.part.js` | Records and weekly review |
