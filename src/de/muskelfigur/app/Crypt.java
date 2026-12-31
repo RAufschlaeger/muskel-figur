@@ -72,7 +72,7 @@ final class Crypt {
     }
 
     static boolean locked(byte[] b) throws IOException {
-        if (b.length < 6 || !Arrays.equals(Arrays.copyOf(b, 4), HEAD) || b[4] < 0 || b[4] > 1) throw new IOException("Das ist kein Backup dieser App.");
+        if (b.length < 6 || !Arrays.equals(Arrays.copyOf(b, 4), HEAD) || b[4] < 0 || b[4] > 1) throw new IOException(Lang.t("Das ist kein Backup dieser App."));
         return b[4] == 1;
     }
 
@@ -80,7 +80,7 @@ final class Crypt {
     static byte[] unpack(byte[] b, String password) throws IOException, GeneralSecurityException {
         byte[] z;
         if (locked(b)) {
-            if (b.length < 49) throw new IOException("Das Backup ist unvollständig.");
+            if (b.length < 49) throw new IOException(Lang.t("Das Backup ist unvollständig."));
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE, key(password, Arrays.copyOfRange(b, 5, 21)), new GCMParameterSpec(128, Arrays.copyOfRange(b, 21, 33)));
             z = c.doFinal(b, 33, b.length - 33);
@@ -92,7 +92,7 @@ final class Crypt {
         try (InputStream in = new GZIPInputStream(new ByteArrayInputStream(z))) {
             for (int n; (n = in.read(part)) > 0; ) {
                 out.write(part, 0, n);
-                if (out.size() > 60000000) throw new IOException("Das Backup ist zu groß.");
+                if (out.size() > 60000000) throw new IOException(Lang.t("Das Backup ist zu groß."));
             }
         }
         return out.toByteArray();

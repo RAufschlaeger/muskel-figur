@@ -55,6 +55,7 @@ const offered = () => { const a = C.msgs.at(-1), q = C.msgs.at(-2); if (!q?.scal
 let tellTimer, tellTried = 0;
 const tells = () => agent() === "claw" && C.ready && C.share.tell !== false && ["train", "watch", "meds"].some(shares);
 const inputs = () => markOf(JSON.stringify([shares("train") && S.log.slice(0, 20), shares("watch") && H.weights.filter(w => !w.hc).slice(0, 20), shares("meds") && [H.meds, H.log.filter(e => e.day >= shift(H.day, -7)).sort((a, b) => (a.day + a.id).localeCompare(b.day + b.id))]]));
+//<de
 const inform = now => {
   clearTimeout(tellTimer); if (!tells() || C.telling || S.start && !now) return; const mark = inputs(); if (!now && (C.told === mark || C.toldError && tellTried && Date.now() - tellTried < 900000)) return;
   tellTimer = setTimeout(() => {
@@ -65,5 +66,6 @@ Schreibe den folgenden Stand in die Datei muskel-figur.md in deinem Arbeitsberei
 ${facts()}` }] }), inputs());
   }, now ? 0 : Math.max(8000, tellTried + 120000 - Date.now()));
 };
+//de>
 const toldCard = () => !tells() ? "" : `<div class="card"><span class="grow"><b>${C.telling ? "Wird mitgeteilt …" : C.toldAt ? "Zuletzt mitgeteilt " + dateOf(C.toldAt) + ", " + clock(C.toldAt) : "Noch nichts mitgeteilt"}</b>${C.toldError ? `<div class="soft small" style="overflow-wrap:anywhere">${esc(C.toldError)}</div>` : ""}</span><button class="second" style="background:var(--track)" data-do="tellnow" ${C.telling ? "disabled" : ""}>Jetzt</button></div>`;
 photoActs.tellnow = () => { inform(true); };

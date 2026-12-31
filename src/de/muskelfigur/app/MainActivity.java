@@ -59,7 +59,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         });
         web.addJavascriptInterface(new Bridge(this), "Phone");
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html" + tab(getIntent()));
+        web.loadUrl(page() + tab(getIntent()));
         Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
     }
 
@@ -92,6 +92,8 @@ public final class MainActivity extends Activity implements SharedPreferences.On
     @Override
     protected void onPause() {
         shown = Rest.shown = false;
+        Listen.stop(this);
+        Speak.say(this, "");
         web.evaluateJavascript("typeof camStop === 'function' && camStop()", null);
         BackupJob.soon(this);
         web.onPause();
@@ -118,7 +120,11 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         if (code == 2 && linked(this)) Health.sync(this, true);
         boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (code == 3) {
-            if (yes) Photos.pick(this, true, Store.prefs(this).getString("phototarget", "chat")); else Toast.makeText(this, "Ohne Kamera-Erlaubnis geht das Fotografieren nicht. Die Galerie geht weiter.", Toast.LENGTH_LONG).show();
+            if (yes) Photos.pick(this, true, Store.prefs(this).getString("phototarget", "chat")); else Toast.makeText(this, Lang.t("Ohne Kamera-Erlaubnis geht das Fotografieren nicht. Die Galerie geht weiter."), Toast.LENGTH_LONG).show();
+        }
+        if (code == 5) {
+            if (yes) Listen.start(this); else Listen.denied(this);
+            return;
         }
         if (code == 4 && waiting != null) {
             if (yes) waiting.grant(waiting.getResources()); else waiting.deny();
@@ -148,7 +154,20 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         if (shown) web.evaluateJavascript("window.refresh && refresh()", null);
     }
 
+    private static String page() { return "file:///android_asset/" + (Lang.english() ? "index-en.html" : "index.html"); }
+
     void reload() { web.reload(); }
+
+    /** The other language: the page comes again, and so does what stands in notifications and on the watch. */
+    void changed() {
+        web.loadUrl(page() + "#setup");
+        Notifier.update(this);
+        Meds.update(this);
+        Peer.push(this);
+    }
+
+    /** Words, or the end of them, for the chat. */
+    void heard() { web.evaluateJavascript("window.heard && heard()", null); }
 
     boolean allowed() {
         return getSystemService(NotificationManager.class).areNotificationsEnabled();
@@ -158,7 +177,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         try {
             startActivity(i);
         } catch (RuntimeException e) {
-            Toast.makeText(this, "Das lässt sich hier nicht öffnen.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.t("Das lässt sich hier nicht öffnen."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -218,7 +237,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         public void hcSync() {
             if (!linked(a)) return;
             Health.sync(a, true);
-            a.runOnUiThread(() -> Toast.makeText(a, "Wird gelesen. Das kann etwas dauern.", Toast.LENGTH_SHORT).show());
+            a.runOnUiThread(() -> Toast.makeText(a, Lang.t("Wird gelesen. Das kann etwas dauern."), Toast.LENGTH_SHORT).show());
         }
 
         @JavascriptInterface
@@ -268,6 +287,29 @@ public final class MainActivity extends Activity implements SharedPreferences.On
 
         @JavascriptInterface
         public void speak(String text) { Speak.say(a, text); }
+
+        /** Talking instead of typing. */
+        @JavascriptInterface
+        public String voice() { return Listen.state(a); }
+
+        @JavascriptInterface
+        public void voiceStart() { a.runOnUiThread(() -> Listen.start(a)); }
+
+        @JavascriptInterface
+        public void voiceStop() { a.runOnUiThread(() -> Listen.stop(a)); }
+
+        @JavascriptInterface
+        public void voiceTaken() { Listen.taken(); }
+
+        /** "de", "en", or "" for the language of the phone. The page comes again in the other one. */
+        @JavascriptInterface
+        public String lang() { return Lang.chosen(); }
+
+        @JavascriptInterface
+        public void langSet(String code) {
+            Store.prefs(a).edit().putString("lang", code.equals("de") || code.equals("en") ? code : "").commit();
+            a.runOnUiThread(a::changed);
+        }
 
         /** The reminder of the week that ends. */
         @JavascriptInterface
@@ -362,7 +404,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         public void copy(String text) {
             a.runOnUiThread(() -> {
                 a.getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Muskel Figur", text));
-                Toast.makeText(a, "Kopiert", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, Lang.t("Kopiert"), Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -433,10 +475,10 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         public void tile() {
             if (Build.VERSION.SDK_INT < 33) return;
             a.runOnUiThread(() -> a.getSystemService(StatusBarManager.class).requestAddTileService(
-                    new ComponentName(a, TimerTile.class), "Training",
+                    new ComponentName(a, TimerTile.class), Lang.t("Training"),
                     Icon.createWithResource(a, R.drawable.ic_dumbbell), a.getMainExecutor(), result -> {
                         if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
-                            Toast.makeText(a, "Die Kachel ist schon da.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(a, Lang.t("Die Kachel ist schon da."), Toast.LENGTH_SHORT).show();
                     }));
         }
 
@@ -481,9 +523,9 @@ public final class MainActivity extends Activity implements SharedPreferences.On
                 Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 send.setClipData(android.content.ClipData.newRawUri(null, uri));
-                a.runOnUiThread(() -> a.open(Intent.createChooser(send, "Training teilen")));
+                a.runOnUiThread(() -> a.open(Intent.createChooser(send, Lang.t("Training teilen"))));
             } catch (Exception e) {
-                a.runOnUiThread(() -> Toast.makeText(a, "Die Datei konnte nicht gespeichert werden.", Toast.LENGTH_LONG).show());
+                a.runOnUiThread(() -> Toast.makeText(a, Lang.t("Die Datei konnte nicht gespeichert werden."), Toast.LENGTH_LONG).show());
             }
         }
     }

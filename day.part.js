@@ -7,8 +7,8 @@ const FLOOR_WARM = ["katze-kuh", "vierfuessler", "knie-brust"], OTHER_WARM = ["b
 const LENGTHS = [45, 60, 80, 100], goalMin = () => planOf().mins || 80, core = e => GROUPS.Bauch.includes(e.m[0]);
 
 // HOW LONG IT TAKES: 4 s for each repetition, a moment to get ready for each set, the break of the exercise, and the way to the next one with loading and a first light set.
-const workOf = (e, set) => (e.k === "m" ? 60 * (set.m || 10) : (e.k === "s" ? set.s || 30 : 4 * (set.r || 10)) * (SIDED.includes(e.id) ? 2 : 1)) + 20;
-const switchOf = e => (HEAVY.includes(e.id) ? 300 : e.k === "w" ? 180 : e.m?.length ? 60 : 30);
+const workOf = (e, set) => (e.k === "m" ? 60 * (set.m || 10) : (e.k === "s" || e.k === "h" ? set.s || 30 : 4 * (set.r || 10)) * (sided(e) ? 2 : 1)) + 20;
+const switchOf = e => (HEAVY.includes(e.id) ? 300 : HAND.includes(e.id) ? 60 : e.k === "w" ? 180 : e.m?.length ? 60 : 30);
 const secondsOf = (e, n, work = workOf(e, target(e)?.set || {})) => n * work + (n - 1) * (autoRest() ? restOf(e) : 60) + switchOf(e);
 // Against what the person's own sessions took: the middle one of the last 8 with at least 10 sets. Within limits, because not everybody notes everything.
 const PACE = new WeakMap();
@@ -19,14 +19,14 @@ function paceOf() {
 }
 const minutesOf = (list, sets) => sum(list, e => secondsOf(e, sets[e.id] ?? wantSets(e))) / 60 * paceOf();
 
-// In the order of a training: loose ones first, the heavy lift, the other big ones, the small ones, the belly, a stretch.
-const placeOf = e => (!e.m.length ? (COOL.includes(e.id) ? 9 : 0) : core(e) ? 6 : HEAVY.includes(e.id) ? 1 : bigOnes.includes(e.id) ? 2 : 4);
+// In the order of a training: loose ones first, the heavy lift, the other big ones, the small ones, the forearms (they are needed to hold on before), the belly, a stretch.
+const placeOf = e => (!e.m.length ? (COOL.includes(e.id) ? 9 : 0) : core(e) ? 6 : HAND.includes(e.id) ? 5 : HEAVY.includes(e.id) ? 1 : bigOnes.includes(e.id) ? 2 : 4);
 const inOrder = list => list.map((e, i) => [e, i]).sort((a, b) => placeOf(a[0]) - placeOf(b[0]) || a[1] - b[1]).map(x => x[0]);
 // Sets are added or taken away until the time fits, then the last small exercise goes. What is for the chosen muscles (keep) stays.
 function fitTime(list, sets, min, keep = []) {
   const time = () => minutesOf(list, sets), strong = () => list.filter(e => e.m.length), last = f => strong().reverse().find(f);
-  for (let i = 0; i < 40 && time() > min + 4; i++) { const e = last(e => sets[e.id] > 3) || (strong().length > 4 && (last(e => !bigOnes.includes(e.id) && !core(e) && !keep.includes(e)) || last(e => !HEAVY.includes(e.id) && !keep.includes(e)))) || last(e => sets[e.id] > 2); if (!e) break; if (sets[e.id] > 3 || strong().length <= 4 || keep.includes(e)) sets[e.id]--; else { list = list.filter(x => x !== e); delete sets[e.id]; } }
-  for (let i = 0; i < 40 && time() < min - 4; i++) { const e = strong().find(e => sets[e.id] < 4 && !tired(e.m[0])) || strong().find(e => sets[e.id] < 4); if (!e) break; sets[e.id]++; }
+  for (let i = 0; i < 40 && time() > min + 4; i++) { const e = last(e => sets[e.id] > 3) || (strong().length > 4 && (last(e => !bigOnes.includes(e.id) && !core(e) && !HAND.includes(e.id) && !keep.includes(e)) || last(e => !HEAVY.includes(e.id) && !keep.includes(e)))) || last(e => sets[e.id] > 2); if (!e) break; if (sets[e.id] > 3 || strong().length <= 4 || keep.includes(e)) sets[e.id]--; else { list = list.filter(x => x !== e); delete sets[e.id]; } }
+  for (let i = 0; i < 40 && time() < min - 4; i++) { const more = e => sets[e.id] < (HAND.includes(e.id) ? 2 : 4), e = strong().find(e => more(e) && !tired(e.m[0])) || strong().find(more); if (!e) break; sets[e.id]++; }
   return { list, sets, min: time() };
 }
 // skip: what was suggested before, the newest last. want: muscles that the person chose; only: nothing else besides.
@@ -42,7 +42,9 @@ function makeDay(skip, want, only, turn) {
     const a = FLOOR_WARM[day % 3], b = day % 2 ? FLOOR_WARM[(day + 1) % 3] : OTHER_WARM[(day >> 1) % 4]; // mostly on the floor, and not the same every time
     for (const id of min >= 60 ? [a, b] : [a]) loose.push(exercise(id)); if (min >= 60) loose.push(exercise(COOL[day % 2])); for (const e of loose) sets[e.id] = 2;
   }
-  if (want.length) { main.push(...plan(want, skip).list); for (const e of main) put(e, bigOnes.includes(e.id) && min >= 60 && !tired(e.m[0]) ? 4 : 3); }
+  // One for hand and forearm, the one that was not done for longest, if they had a day of rest.
+  if (!only && min >= 60 && !want.length && !tired("unterarm")) { const l = HAND.map(exercise).filter(e => !ASKED.includes(e.id)), e = l.sort((a, b) => ago(b.id) - again(b.id) * 9 - ago(a.id) + again(a.id) * 9 || (l.indexOf(a) + day) % 4 - (l.indexOf(b) + day) % 4)[0]; put(e, 2); }
+  if (want.length) { main.push(...plan(want, skip).list); for (const e of main) put(e, HAND.includes(e.id) ? 2 : bigOnes.includes(e.id) && min >= 60 && !tired(e.m[0]) ? 4 : 3); }
   else for (const k of ["legs", "push", "pull"]) pick(e => BIG[k].includes(e.id) && !tired(e.m[0]));
   if (!only) {
     for (let i = out.filter(core).length; i < (min >= 60 && day % 2 ? 2 : 1); i++) pick(e => core(e) && !first(e.m[0]) && !(want.length && tired(e.m[0])));
@@ -71,5 +73,5 @@ const planText = (e, n) => { const t = target(e); return t ? t.text.replace(/^3 
 const lengthText = d => `Etwa ${Math.round(d.min / 5) * 5} Minuten, ${exercises(d.list.length)}, ${count(sum(d.list, e => d.sets[e.id] ?? wantSets(e)), "Satz", "Sätze")}`;
 const restWords = d => {
   const n = S.log.filter(x => daysAgo(x.start) < 7).length, ago = S.log[0] ? daysAgo(S.log[0].start) : 9, strong = d.list.filter(e => e.m.length), still = strong.filter(e => tired(e.m[0])).length;
-  return `${count(n, "Training", "Trainings")} in den letzten 7 Tagen. ` + (still > strong.length / 2 ? `Fast alles war ${ago ? "gestern" : "heute schon"} dran. Eine Pause ist jetzt genauso gut. Willst du trainieren, bleib etwas leichter.` : ago === 0 ? "Heute hast du schon trainiert, das wäre als Nächstes dran." : ago === 1 ? "Was gestern dran war, bekommt Pause." : "");
+  return `${workouts(n)} in den letzten 7 Tagen. ` + (still > strong.length / 2 ? `Fast alles war ${ago ? "gestern" : "heute schon"} dran. Eine Pause ist jetzt genauso gut. Willst du trainieren, bleib etwas leichter.` : ago === 0 ? "Heute hast du schon trainiert, das wäre als Nächstes dran." : ago === 1 ? "Was gestern dran war, bekommt Pause." : "");
 };

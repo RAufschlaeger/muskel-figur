@@ -30,7 +30,7 @@ function pieces(text) {
   for (const m of text.matchAll(PIECES)) {
     const [all, block, svg, name, link, media, path] = m;
     words(text.slice(at, m.index)); at = m.index + all.length;
-    if (block != null && /^```\s*eintrag/i.test(all)) out.push({ entry: block });
+    if (block != null && /^```\s*(?:eintrag|(?:ue|ü)bung)/i.test(all)) out.push({ entry: block });
     else if (block != null && /^```\s*feier/i.test(all)) out.push({ cheer: block });
     else if (block != null) out.push(/<svg[\s>]/i.test(block) ? { svg: block } : { code: block });
     else if (svg) out.push({ svg });

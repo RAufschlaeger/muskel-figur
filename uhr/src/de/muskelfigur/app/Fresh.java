@@ -39,7 +39,7 @@ public final class Fresh extends BroadcastReceiver {
                 s.commit(PendingIntent.getBroadcast(c, id, back, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
             }
         } catch (IOException | RuntimeException e) {
-            say(c, node, "Fehler auf der Uhr: " + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+            say(c, node, Lang.t("Fehler auf der Uhr: ") + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
         }
     }
 
@@ -50,11 +50,11 @@ public final class Fresh extends BroadcastReceiver {
         String node = i.getStringExtra("node");
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (ask == null || !open(c, ask)) say(c, node, "Die Uhr zeigt die Frage zur Installation nicht.");
+            if (ask == null || !open(c, ask)) say(c, node, Lang.t("Die Uhr zeigt die Frage zur Installation nicht."));
         } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
             say(c, node, "stopped");
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
-            say(c, node, "Installation fehlgeschlagen (" + status + "): " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+            say(c, node, Lang.t("Installation fehlgeschlagen (") + status + "): " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         }
     }
 

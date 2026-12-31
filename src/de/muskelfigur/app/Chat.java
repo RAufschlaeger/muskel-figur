@@ -53,21 +53,21 @@ final class Chat {
     static synchronized String connect(Context c, String kind, String typed, String model, String key) {
         boolean other = "other".equals(kind);
         String url = Link.base(typed);
-        if (url == null) return "Die Adresse passt nicht. Ohne https geht es nur im eigenen WLAN oder über Tailscale.";
+        if (url == null) return Lang.t("Die Adresse passt nicht. Ohne https geht es nur im eigenen WLAN oder über Tailscale.");
         SharedPreferences p = prefs(c);
         boolean same = url.equals(p.getString("url", ""));
         key = key.trim();
         if (key.isEmpty() && !(same && !p.getString("key", "").isEmpty())) {
-            if (!other) return "Das Gateway-Token fehlt.";
+            if (!other) return Lang.t("Das Gateway-Token fehlt.");
             key = "none"; // many local servers want no key
         }
-        if (!key.matches("[\\x21-\\x7E]*")) return "Der Schlüssel enthält ungültige Zeichen.";
+        if (!key.matches("[\\x21-\\x7E]*")) return Lang.t("Der Schlüssel enthält ungültige Zeichen.");
         SharedPreferences.Editor e = p.edit().putString("kind", other ? "other" : "claw").putString("url", url).putString("model", model.trim()).putString("error", "");
         if (!same) e.remove("errand-plan").remove("errand-pic").remove("errand-look").remove("told").remove("toldAt").remove("toldError").putString("models", "[]").putString("msgs", "[]").putString("sent", "").putString("id", String.valueOf(System.currentTimeMillis()));
         try {
             if (!key.isEmpty()) e.putString("key", lock(key));
         } catch (Exception x) {
-            return "Der Schlüssel ließ sich nicht sicher speichern.";
+            return Lang.t("Der Schlüssel ließ sich nicht sicher speichern.");
         }
         turn++;
         busy = false;
@@ -108,11 +108,11 @@ final class Chat {
             try {
                 Cheer.fromAgent(c, call(url, "/chat/completions", open(prefs(c).getString("key", "")), body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content"));
             } catch (UnknownHostException | ConnectException | SocketTimeoutException e) {
-                error = "Gerade nicht erreichbar. Die App versucht es beim nächsten Öffnen wieder.";
+                error = Lang.t("Gerade nicht erreichbar. Die App versucht es beim nächsten Öffnen wieder.");
             } catch (IOException e) {
-                error = e.getMessage() == null ? "Verbindung unterbrochen." : e.getMessage();
+                error = e.getMessage() == null ? Lang.t("Verbindung unterbrochen.") : e.getMessage();
             } catch (Exception e) {
-                error = "Die Mitteilung hat nicht geklappt.";
+                error = Lang.t("Die Mitteilung hat nicht geklappt.");
             }
             synchronized (Chat.class) {
                 telling = false;
@@ -142,19 +142,19 @@ final class Chat {
         String url = prefs(c).getString("url", "");
         boolean pic = what.equals("pic");
         if (!pic && !what.equals("plan") && !what.equals("look") || url.isEmpty() || pic && !"claw".equals(prefs(c).getString("kind", "")) || !OUT.add(what)) return;
-        keep(c, what, key, "", what.equals("plan") ? "" : "Wurde unterbrochen."); // stands only if the phone ends the app meanwhile
+        keep(c, what, key, "", what.equals("plan") ? "" : Lang.t("Wurde unterbrochen.")); // stands only if the phone ends the app meanwhile
         new Thread(() -> {
             String error = "", text = "";
             try {
                 text = call(url, "/chat/completions", open(prefs(c).getString("key", "")), body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content");
                 if (pic) Cheer.fromAgent(c, text);
-                else if (text.trim().isEmpty() || text.length() > 20000) error = "Die Antwort war leer oder viel zu lang.";
+                else if (text.trim().isEmpty() || text.length() > 20000) error = Lang.t("Die Antwort war leer oder viel zu lang.");
             } catch (UnknownHostException | ConnectException | SocketTimeoutException e) {
-                error = "Gerade nicht erreichbar." + (url.contains(".ts.net") ? " Ist Tailscale auf dem Handy an?" : "");
+                error = Lang.t("Gerade nicht erreichbar.") + (url.contains(".ts.net") ? Lang.t(" Ist Tailscale auf dem Handy an?") : "");
             } catch (IOException e) {
-                error = e.getMessage() == null ? "Verbindung unterbrochen." : e.getMessage();
+                error = e.getMessage() == null ? Lang.t("Verbindung unterbrochen.") : e.getMessage();
             } catch (Exception e) {
-                error = "Die Antwort war nicht lesbar.";
+                error = Lang.t("Die Antwort war nicht lesbar.");
             }
             if (url.equals(prefs(c).getString("url", ""))) keep(c, what, key, pic || !error.isEmpty() ? "" : text, error); // not if the service changed meanwhile
             OUT.remove(what);
@@ -190,20 +190,20 @@ final class Chat {
                 } else {
                     JSONObject m = o.getJSONArray("choices").getJSONObject(0).getJSONObject("message");
                     text = m.isNull("content") ? "" : m.getString("content").trim();
-                    if (text.isEmpty()) error = "Die Antwort war leer. Versuche es noch einmal.";
+                    if (text.isEmpty()) error = Lang.t("Die Antwort war leer. Versuche es noch einmal.");
                 }
             } catch (JSONException e) {
-                error = "Die Antwort des Dienstes war nicht lesbar. Prüfe Adresse und Freigabe.";
+                error = Lang.t("Die Antwort des Dienstes war nicht lesbar. Prüfe Adresse und Freigabe.");
             } catch (UnknownHostException e) {
-                error = "Adresse nicht gefunden. Prüfe Internet, WLAN oder Tailscale.";
+                error = Lang.t("Adresse nicht gefunden. Prüfe Internet, WLAN oder Tailscale.");
             } catch (SocketTimeoutException e) {
-                error = "Keine Antwort in der erwarteten Zeit.";
+                error = Lang.t("Keine Antwort in der erwarteten Zeit.");
             } catch (ConnectException e) {
-                error = "Der Dienst ist nicht erreichbar. Läuft er, und bist du im richtigen Netz?";
+                error = Lang.t("Der Dienst ist nicht erreichbar. Läuft er, und bist du im richtigen Netz?");
             } catch (IOException e) {
-                error = e.getMessage() == null ? "Verbindung unterbrochen." : e.getMessage();
+                error = e.getMessage() == null ? Lang.t("Verbindung unterbrochen.") : e.getMessage();
             } catch (Exception e) {
-                error = "Der gespeicherte Schlüssel ist nicht mehr lesbar. Gib ihn neu ein.";
+                error = Lang.t("Der gespeicherte Schlüssel ist nicht mehr lesbar. Gib ihn neu ein.");
             }
             synchronized (Chat.class) {
                 if (mine != turn) return; // a new talk or service began meanwhile
@@ -217,7 +217,7 @@ final class Chat {
                         if (mark != null) e.putString("sent", mark);
                     }
                 } catch (JSONException x) {
-                    e.putString("error", "Der Verlauf war nicht lesbar.");
+                    e.putString("error", Lang.t("Der Verlauf war nicht lesbar."));
                 }
                 e.commit();
             }
@@ -259,9 +259,9 @@ final class Chat {
             u.setReadTimeout(60000);
             u.setRequestProperty("Authorization", "Bearer " + open(prefs(c).getString("key", "")));
             int code = u.getResponseCode();
-            if (code == 404) throw new IOException("Bild nicht gefunden (404). Es muss im Arbeitsbereich deines Agenten liegen.");
-            if (code != 200) throw new IOException("Das Bild ließ sich nicht laden (" + code + ").");
-            return bytes(u.getInputStream(), 12000000, "Das Bild ist zu groß.");
+            if (code == 404) throw new IOException(Lang.t("Bild nicht gefunden (404). Es muss im Arbeitsbereich deines Agenten liegen."));
+            if (code != 200) throw new IOException(Lang.t("Das Bild ließ sich nicht laden (") + code + ").");
+            return bytes(u.getInputStream(), 12000000, Lang.t("Das Bild ist zu groß."));
         } finally {
             u.disconnect();
         }
@@ -276,13 +276,13 @@ final class Chat {
         } catch (Exception e) { /* no JSON: the number has to do */ }
         said = said.replaceAll("\\s+", " ");
         if (said.length() > 200) said = said.substring(0, 200) + "…";
-        String own = code == 401 || code == 403 ? "Der Schlüssel wurde abgelehnt." : code == 404 ? "Nicht gefunden. Ist die Schnittstelle eingeschaltet, und stimmt der Name?" : code == 429 ? "Das Limit ist gerade erreicht. Warte etwas oder wähle ein anderes Modell."
-                : code >= 300 && code < 400 ? "Die Adresse leitet weiter. Gib die endgültige Adresse ein." : code >= 500 ? "Der Dienst hat gerade ein Problem." : "Die Anfrage wurde abgelehnt.";
+        String own = code == 401 || code == 403 ? Lang.t("Der Schlüssel wurde abgelehnt.") : code == 404 ? Lang.t("Nicht gefunden. Ist die Schnittstelle eingeschaltet, und stimmt der Name?") : code == 429 ? Lang.t("Das Limit ist gerade erreicht. Warte etwas oder wähle ein anderes Modell.")
+                : code >= 300 && code < 400 ? Lang.t("Die Adresse leitet weiter. Gib die endgültige Adresse ein.") : code >= 500 ? Lang.t("Der Dienst hat gerade ein Problem.") : Lang.t("Die Anfrage wurde abgelehnt.");
         return own + " (" + code + (said.isEmpty() || said.equals("null") ? "" : ": " + said) + ")";
     }
 
     static String read(InputStream in) throws IOException {
-        return in == null ? "" : new String(bytes(in, 2000000, "Die Antwort ist zu lang."), StandardCharsets.UTF_8);
+        return in == null ? "" : new String(bytes(in, 2000000, Lang.t("Die Antwort ist zu lang.")), StandardCharsets.UTF_8);
     }
 
     static byte[] bytes(InputStream in, int most, String tooLong) throws IOException {

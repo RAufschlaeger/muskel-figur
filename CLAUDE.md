@@ -1,6 +1,8 @@
 # Hinweise für Claude Code
 
-Android-App ohne Gradle und ohne Bibliotheken: eine Seite in einer WebView (`page.html` und die `*.part.js`, zusammengesetzt von `make.py`), dazu wenig Java in `src/`. Oberfläche auf Deutsch, kurze Sätze, per Du, keine Gedankenstriche.
+Android-App ohne Gradle und ohne Bibliotheken: eine Seite in einer WebView (`page.html` und die `*.part.js`, zusammengesetzt von `make.py`), dazu wenig Java in `src/`. Texte im Code auf Deutsch, kurze Sätze, per Du, keine Gedankenstriche.
+
+- **Englisch:** Jeder neue Text braucht einen Eintrag in `lang/en.json`, sonst bricht `make.py` ab. `python lang.py` nennt, was fehlt. In Java Texte immer mit `Lang.t("…")`. Zahlen, Daten und CSV gehen über `DOT`, `LOC`, `CELL`, `dateOf()`, `num()` und `Lang.comma()`. Namen von Gruppen und Aktivitäten sind Schlüssel in den Daten und bleiben Deutsch: anzeigen mit `shown()`, vergleichen mit `LIFT`, `EVERY`. Texte nur für die KI stehen zwischen `//<de` und `//de>`.
 
 - Nie persönliche oder Gesundheitsdaten, Schlüssel, Tokens oder echte Adressen ins Repository. Testdaten sind erfunden (`test/personal.js`). `python dev.py pruefen` vor jedem Commit.
 - Keine fremden Bibliotheken, Icons oder Texte ohne Rücksprache. Neue in `THIRD_PARTY.md` eintragen.
@@ -11,5 +13,5 @@ Android-App ohne Gradle und ohne Bibliotheken: eine Seite in einer WebView (`pag
 - **Kein Medizinprodukt werden:** Die App wertet nicht aus, was jemand einnimmt (Wechselwirkungen, Mengen, Gegenanzeigen), und stellt keine Diagnosen. Verglichen werden nur Regeln, die jemand selbst in seine Datei geschrieben hat. Hinweise zu Nahrungsergänzung sind für alle gleich und haben eine Quelle in `docs/QUELLEN.md`.
 - Alles, was Daten verschickt, ist am Anfang aus: Chat (`chatOn()`), Backup, Suche nach Updates. Neue Schnittstellen: `docs/SCHNITTSTELLEN.md`.
 - Neue Dateien beginnen mit `SPDX-FileCopyrightText: 2026 Robert Aufschläger` und `SPDX-License-Identifier: MIT`.
-- Prüfen: `python test/logic.py`, `python test/ui.py`. Ansehen: `python dev.py vorschau`. Neue Version: `python dev.py version X.Y "Text"`, nur auf Wunsch.
+- Prüfen: `python lang.py`, `python test/logic.py`, `python test/ui.py`. Ansehen: `python dev.py vorschau`. Neue Version: `python dev.py version X.Y "Text"`, nur auf Wunsch.
 - minSdk 29, targetSdk 34, Java-8-Syntax.

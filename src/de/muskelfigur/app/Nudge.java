@@ -70,11 +70,11 @@ public final class Nudge extends BroadcastReceiver {
     private static void week(Context c) {
         if (Store.log(c).length() < 5) return; // nothing to look back on yet
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        NotificationChannel channel = new NotificationChannel("week", "Wochenrückblick", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel channel = new NotificationChannel("week", Lang.t("Wochenrückblick"), NotificationManager.IMPORTANCE_DEFAULT);
         channel.setSound(null, null);
         m.createNotificationChannel(channel);
         PendingIntent page = PendingIntent.getActivity(c, 5, new Intent(c, MainActivity.class).putExtra("tab", "week").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        m.notify(5, new Notification.Builder(c, "week").setSmallIcon(R.drawable.ic_dumbbell).setColor(0xFF045A7E).setContentTitle("Dein Wochenrückblick").setContentText("Training, Schritte und Schlaf dieser Woche").setContentIntent(page).setAutoCancel(true).build());
+        m.notify(5, new Notification.Builder(c, "week").setSmallIcon(R.drawable.ic_dumbbell).setColor(0xFF045A7E).setContentTitle(Lang.t("Dein Wochenrückblick")).setContentText(Lang.t("Training, Schritte und Schlaf dieser Woche")).setContentIntent(page).setAutoCancel(true).build());
     }
 
     private static void show(Context c) {
@@ -91,12 +91,12 @@ public final class Nudge extends BroadcastReceiver {
             return;
         }
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Haltung", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel channel = new NotificationChannel(CHANNEL, Lang.t("Haltung"), NotificationManager.IMPORTANCE_DEFAULT);
         channel.setSound(null, null);
         channel.enableVibration(true);
         m.createNotificationChannel(channel);
         PendingIntent page = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class).putExtra("tab", "posture").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        m.notify(ID, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_dumbbell).setColor(0xFF045A7E).setContentTitle("Kurz bewegen").setContentText(line).setStyle(new Notification.BigTextStyle().bigText(line))
+        m.notify(ID, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_dumbbell).setColor(0xFF045A7E).setContentTitle(Lang.t("Kurz bewegen")).setContentText(line).setStyle(new Notification.BigTextStyle().bigText(line))
                 .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(page).setAutoCancel(true).setTimeoutAfter(30 * 60000L).build());
     }
 }

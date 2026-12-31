@@ -59,9 +59,9 @@ final class Updates {
                 u.setRequestProperty("User-Agent", "Muskel-Figur");
                 int code = u.getResponseCode();
                 if (code == 404) {
-                    error = "Noch keine Version veröffentlicht.";
+                    error = Lang.t("Noch keine Version veröffentlicht.");
                 } else if (code != 200) {
-                    error = "GitHub antwortet gerade nicht (" + code + ").";
+                    error = Lang.t("GitHub antwortet gerade nicht (") + code + ").";
                 } else {
                     JSONObject o = new JSONObject(Chat.read(u.getInputStream()));
                     JSONArray files = o.getJSONArray("assets");
@@ -70,13 +70,13 @@ final class Updates {
                         String f = files.getJSONObject(n).getString("browser_download_url");
                         if (f.startsWith("https://github.com/" + Repo.NAME + "/releases/download/") && f.endsWith("/Muskel-Figur.apk")) url = f;
                     }
-                    if (url.isEmpty()) error = "Die neueste Version enthält keine APK."; else e.putString("newVersion", o.getString("tag_name").replaceFirst("^v", "")).putString("newUrl", url);
+                    if (url.isEmpty()) error = Lang.t("Die neueste Version enthält keine APK."); else e.putString("newVersion", o.getString("tag_name").replaceFirst("^v", "")).putString("newUrl", url);
                 }
                 u.disconnect();
             } catch (IOException x) {
-                error = "Keine Verbindung zu GitHub.";
+                error = Lang.t("Keine Verbindung zu GitHub.");
             } catch (JSONException x) {
-                error = "Die Antwort von GitHub war nicht lesbar.";
+                error = Lang.t("Die Antwort von GitHub war nicht lesbar.");
             }
             e.putLong("newAt", System.currentTimeMillis()).putString("newError", error).commit();
             busy = false;

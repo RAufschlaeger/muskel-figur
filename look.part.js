@@ -10,16 +10,18 @@ function lookSet(p) {
   return { ids: now.map(x => x.id), old: day ? byView(P.list.filter(x => x.kind === p.kind && x.day === day)).filter(x => !p.view || now.some(y => y.view === x.view)).map(x => x.id) : [] };
 }
 const lookAdd = p => { const s = lookSet(p), key = s.ids.join("-") + "/" + Date.now(); savePlan({ looks: [...looks().filter(l => !l.ids.some(id => s.ids.includes(id))), { key, ...s }].slice(-10) }); };
+//<de
 function lookText(now, old) {
   const side = { side: "von der Seite", front: "von vorne", back: "von hinten" }, name = (p, i) => `Foto ${i + 1} ${side[p.view] || "ohne Angabe der Seite"}`, day = p => dateOf(dayMs(p.day), true);
   return `[Automatische Anfrage aus meiner App Muskel Figur: Fotos einordnen]
 Am ${day(now[0])} aufgenommen: ${now.map(name).join(", ")}.${old.length ? ` Zum Vergleich vom ${day(old[0])}: ${old.map((p, i) => name(p, i + now.length)).join(", ")}.` : ""}
-Schreib auf Deutsch, per Du, sachlich und in höchstens 8 Sätzen:
+Schreib auf ${EN ? "Englisch" : "Deutsch, per Du"}, sachlich und in höchstens 8 Sätzen:
 1. Was du an der Haltung siehst: Kopf, Schultern, Wirbelsäule, Becken, Knie.
 2. ${old.length ? "Was sich an Haltung und Muskulatur gegenüber den früheren Fotos erkennbar verändert hat. Siehst du keinen klaren Unterschied, sag das." : "Es gibt noch keine früheren Fotos. Sag, worauf ich beim nächsten Mal achten soll, damit man vergleichen kann: Abstand, Licht, Stand."}
 3. Eine oder zwei passende Kraftübungen.
 Sag, was wegen Licht, Blickwinkel oder Kleidung unsicher ist. Stell keine Diagnose, bewerte weder Aussehen noch Gewicht und schätze kein Körperfett. Benutze keine Werkzeuge, schreib keine Datei und hänge keine Blöcke an.`;
 }
+//de>
 // The answer goes to its photos. Called each time the page is drawn, before it.
 function lookTake() {
   const l = looks()[0]; if (!l) return; readLook(); if (L.busy || L.key !== l.key || !L.text) return;

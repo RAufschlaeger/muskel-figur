@@ -105,6 +105,26 @@ Schreib zum Beispiel „3 × 10 Rudern mit 40 kg“, „Ich wiege 72,4 kg“ ode
 
 Eingetragen wird erst, wenn du auf **Eintragen** tippst. Möglich sind nur Sätze bekannter Übungen, ein Gewicht und ein Haken bei Mitteln, die schon im Plan stehen. Mengen und Medikamente kann der Agent so nicht ändern.
 
+### Neue Übungen
+
+Sag deinem Agenten zum Beispiel „Nimm Wandsitz als neue Übung auf, mit Anleitung“. Er antwortet mit einem Block je Übung:
+
+````
+```uebung
+{"name":"Wandsitz","gruppe":"Beine","zaehlt":"sekunden","je_seite":false,"muskeln":["quads","gesaess"],"hinweis":"Rücken an der Wand","schritte":["Rücken an die Wand, Füße zwei Schritte davor.","Heruntergleiten, bis die Oberschenkel waagerecht sind.","Halten, dann langsam hoch."],"achte":"Die Knie bleiben über den Füßen.","aehnlich":"Kniebeugen"}
+```
+````
+
+- `zaehlt`: `wdh_kg`, `wdh`, `sekunden`, `sekunden_kg` oder `minuten`
+- `muskeln`: Kürzel aus `data.part.js`, der wichtigste zuerst. Damit kommt die Übung auch in die Tagesvorschläge
+- `aehnlich`: eine Übung der App, deren Zeichnung passt. Sonst bleibt es bei der Anleitung in Worten
+
+In die App kommt sie erst, wenn du auf **Hinzufügen** tippst. Danach steht sie unter **Übungen** und lässt sich dort ändern oder löschen. Eine Liste, die der Agent in eine eigene Datei schreibt, liest die App nicht.
+
+### Sprechen statt tippen
+
+Ist das Textfeld leer, steht rechts ein Mikrofon. Tippe darauf und sprich, der Text wird danach gleich verschickt. Mit dem Quadrat brichst du ab, das Verstandene bleibt dann im Feld. Antworten auf gesprochene Fragen liest das Handy vor, abschaltbar mit dem Lautsprecher oben.
+
 ## 7. Trainingsvorschlag vom Agenten
 
 Ist **Training und Verlauf** freigegeben, fragt die App deinen Agenten an Tagen ohne Training einmal nach einem Vorschlag für heute, und wieder, wenn du die Dauer oder die Muskeln änderst oder auf **Anderer Vorschlag** tippst. Bis er antwortet, steht dort der Vorschlag der App. Abschalten kannst du das unter dem Vorschlag auf der Seite **Übungen**.

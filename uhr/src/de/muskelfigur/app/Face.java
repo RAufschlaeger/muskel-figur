@@ -101,7 +101,7 @@ final class Face extends View {
             kind = step.optString("k");
             each = step.optBoolean("each");
             picked = "r";
-            reps = set.optDouble(kind.equals("s") || kind.equals("m") ? kind : "r", 10);
+            reps = set.optDouble(field(), 10);
             weight = set.optDouble("w", 0);
         }
         if (set == null) key = "";
@@ -128,7 +128,7 @@ final class Face extends View {
 
     private void change(int steps, boolean wide) {
         if (picked.equals("w")) weight = Math.max(0, Math.min(999, Math.round((weight + steps * (wide ? 2.5 : 0.5)) * 100) / 100.0));
-        else reps = Math.max(1, Math.min(kind.equals("s") ? 3600 : 999, reps + steps * (kind.equals("s") ? 5 : 1)));
+        else reps = Math.max(1, Math.min(field().equals("s") ? 3600 : 999, reps + steps * (field().equals("s") ? 5 : 1)));
         describe();
         invalidate();
     }
@@ -144,7 +144,7 @@ final class Face extends View {
             JSONObject o = new JSONObject();
             try {
                 if (what.equals("stop")) o.put("start", state.optLong("start"));
-                if (what.equals("set")) o.put("key", key).put("set", new JSONObject().put(kind.equals("s") || kind.equals("m") ? kind : "r", reps).put("w", weight));
+                if (what.equals("set")) o.put("key", key).put("set", new JSONObject().put(field(), reps).put("w", weight));
             } catch (JSONException e) {
                 return;
             }
@@ -187,13 +187,18 @@ final class Face extends View {
 
     private void describe() {
         JSONObject step = state == null ? null : state.optJSONObject("step");
-        setContentDescription(!wrong.isEmpty() ? wrong : state == null ? "Verbinde mit dem Handy" : restEnd > 0 ? "Pause läuft. Doppeltippen: weiter" : !running ? "Bereit. Doppeltippen: Training starten"
-                : step == null ? "Training läuft. Doppeltippen: Pause starten" : step.optString("n") + ", " + step.optString("label") + ", " + number(reps) + " " + unit() + (kind.equals("w") ? ", " + number(weight) + " Kilogramm" : "") + ". Doppeltippen: Satz fertig");
+        setContentDescription(!wrong.isEmpty() ? wrong : state == null ? Lang.t("Verbinde mit dem Handy") : restEnd > 0 ? Lang.t("Pause läuft. Doppeltippen: weiter") : !running ? Lang.t("Bereit. Doppeltippen: Training starten")
+                : step == null ? Lang.t("Training läuft. Doppeltippen: Pause starten") : step.optString("n") + ", " + step.optString("label") + ", " + number(reps) + " " + unit() + (two() ? ", " + number(weight) + Lang.t(" Kilogramm") : "") + Lang.t(". Doppeltippen: Satz fertig"));
     }
 
-    private String unit() { return kind.equals("s") ? each ? "Sek. je Seite" : "Sek." : kind.equals("m") ? "Min." : each ? "je Seite" : "Wdh."; }
+    /** Two numbers to set: a weight, and how often or how long. */
+    private boolean two() { return kind.equals("w") || kind.equals("h"); }
 
-    static String number(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v).replace('.', ','); }
+    private String field() { return kind.equals("h") ? "s" : kind.equals("s") || kind.equals("m") ? kind : "r"; }
+
+    private String unit() { return field().equals("s") ? each && !two() ? Lang.t("Sek. je Seite") : Lang.t("Sek.") : kind.equals("m") ? Lang.t("Min.") : each ? Lang.t("je Seite") : Lang.t("Wdh."); }
+
+    static String number(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : Lang.comma(String.valueOf(v)); }
 
     static String clock(long ms) {
         long s = Math.max(0, ms) / 1000;
@@ -224,14 +229,14 @@ final class Face extends View {
         c.drawCircle(120, 120, 120, ground);
         if (name.equals("wait")) {
             body(c, 120, 26, 76, null, in, now);
-            title(c, wrong.isEmpty() ? "Verbinde mit dem Handy" : wrong, 126, 16, 3);
-            if (!wrong.isEmpty()) button(c, "Nochmal", "hello", NONE, 194, 118, true); else dots(c, now);
+            title(c, wrong.isEmpty() ? Lang.t("Verbinde mit dem Handy") : wrong, 126, 16, 3);
+            if (!wrong.isEmpty()) button(c, Lang.t("Nochmal"), "hello", NONE, 194, 118, true); else dots(c, now);
         } else if (name.equals("stop")) {
             icon(c, STOP, 120, 46, 15, HOT);
-            title(c, "Training beenden?", 88, 19, 2);
+            title(c, Lang.t("Training beenden?"), 88, 19, 2);
             text(c, clock(now - began), 120, 110, 15, SOFT, false, 120);
-            button(c, "Beenden", "stop", NONE, 144, 150, true);
-            button(c, "Zurück", "back", NONE, 190, 118, false);
+            button(c, Lang.t("Beenden"), "stop", NONE, 144, 150, true);
+            button(c, Lang.t("Zurück"), "back", NONE, 190, 118, false);
         } else if (name.equals("saved")) {
             saved(c, now);
         } else if (name.equals("rest")) {
@@ -268,12 +273,12 @@ final class Face extends View {
         int last = state.optInt("last"), ex = state.optInt("ex"), left = state.optInt("left");
         body(c, 92, 20, 106, sum == null ? null : sum.optJSONObject("heat"), in, now);
         body(c, 148, -20, 106, sum == null ? null : sum.optJSONObject("heat"), in, now);
-        text(c, sum == null ? "Bereit" : last + " min", 120, 148, 25, WHITE, true, 190);
-        String under = !wrong.isEmpty() ? brief : sum != null ? sum.optInt("sets") > 0 ? count(sum.optInt("sets"), "Satz", "Sätze") + (sum.optLong("kg") > 0 ? ", " + thousands(sum.optLong("kg")) + " kg" : "") : "Gespeichert"
-                : step == null ? "Ohne Tagesplan" : left > 0 ? count(ex, "Übung", "Übungen") + ", " + count(left, "Satz", "Sätze") : "Zuerst " + step.optString("n");
+        text(c, sum == null ? Lang.t("Bereit") : last + " min", 120, 148, 25, WHITE, true, 190);
+        String under = !wrong.isEmpty() ? brief : sum != null ? sum.optInt("sets") > 0 ? count(sum.optInt("sets"), Lang.t("Satz"), Lang.t("Sätze")) + (sum.optLong("kg") > 0 ? ", " + thousands(sum.optLong("kg")) + " kg" : "") : Lang.t("Gespeichert")
+                : step == null ? Lang.t("Ohne Tagesplan") : left > 0 ? count(ex, Lang.t("Übung"), Lang.t("Übungen")) + ", " + count(left, Lang.t("Satz"), Lang.t("Sätze")) : Lang.t("Zuerst ") + step.optString("n");
         text(c, under, 120, 164, 14, wrong.isEmpty() ? SOFT : ACCENT, false, 180);
-        button(c, sum == null ? "Start" : "Neu starten", "start", PLAY, 189, sum == null ? 122 : 156, sum == null);
-        small(c, "Pause " + clock(state.optLong("pause", 45) * 1000), "rest", CLOCK);
+        button(c, sum == null ? Lang.t("Start") : Lang.t("Neu starten"), "start", PLAY, 189, sum == null ? 122 : 156, sum == null);
+        small(c, Lang.t("Pause ") + clock(state.optLong("pause", 45) * 1000), "rest", CLOCK);
     }
 
     private void set(Canvas c, long now, float in) {
@@ -286,12 +291,12 @@ final class Face extends View {
         text(c, step.optString("n"), 120, 91, 16, WHITE, true, 192);
         if (!wrong.isEmpty() || noteEnd > now) text(c, !wrong.isEmpty() ? brief : note, 120, 106, 13, ACCENT, true, 196);
         else sets(c, step, 102);
-        boolean two = kind.equals("w");
+        boolean two = two();
         value(c, two ? 87 : 120, number(reps), unit(), "r");
         if (two) value(c, 153, number(weight), "kg", "w");
         disc(c, 29, "less");
         disc(c, 211, "more");
-        button(c, "Satz fertig", "set", CHECK, 184, 154, true);
+        button(c, Lang.t("Satz fertig"), "set", CHECK, 184, 154, true);
         small(c, clock(now - began), "stop?", STOP);
     }
 
@@ -302,9 +307,9 @@ final class Face extends View {
         text(c, clock(now - began), 120, 128, 40, WHITE, true, 200);
         paint.setColor(alpha(ACCENT, 0.35f + 0.65f * beat));
         c.drawCircle(120, 96 - 4, 3, paint);
-        text(c, !wrong.isEmpty() ? brief : noteEnd > now ? note : "Übung am Handy wählen", 120, 148, 14, !wrong.isEmpty() || noteEnd > now ? ACCENT : SOFT, false, 190);
-        button(c, "Pause " + clock(state.optLong("pause", 45) * 1000), "rest", CLOCK, 182, 142, true);
-        small(c, "Ende", "stop?", STOP);
+        text(c, !wrong.isEmpty() ? brief : noteEnd > now ? note : Lang.t("Übung am Handy wählen"), 120, 148, 14, !wrong.isEmpty() || noteEnd > now ? ACCENT : SOFT, false, 190);
+        button(c, Lang.t("Pause ") + clock(state.optLong("pause", 45) * 1000), "rest", CLOCK, 182, 142, true);
+        small(c, Lang.t("Ende"), "stop?", STOP);
     }
 
     /** The ring empties and turns warm for the last seconds. In it what comes next. */
@@ -327,7 +332,7 @@ final class Face extends View {
             figure(c, step, now, 50, 82, 140, 73);
             boolean says = noteEnd > now;
             text(c, says ? note : step.optString("n"), 120, 170, says ? 14 : 15, says ? ACCENT : WHITE, true, 182);
-            text(c, step.optString("text") + (step.optInt("of") > 0 ? ", Satz " + step.optInt("no") + " von " + step.optInt("of") : ""), 120, 186, 13, SOFT, false, 160);
+            text(c, step.optString("text") + (step.optInt("of") > 0 ? Lang.t(", Satz ") + step.optInt("no") + Lang.t(" von ") + step.optInt("of") : ""), 120, 186, 13, SOFT, false, 160);
         } else {
             body(c, 120, 92, 74, null, 1, now);
             if (noteEnd > now) text(c, note, 120, 184, 14, ACCENT, true, 170);
@@ -429,15 +434,15 @@ final class Face extends View {
     static int heat(double u) { return u < 0.5 ? blend(PALE, 0xFFFCAC48, (float) (u * 2)) : blend(0xFFFCAC48, HOT, (float) Math.min(1, u * 2 - 1)); }
 
     private void value(Canvas c, float x, String v, String unit, String what) {
-        boolean on = picked.equals(what) || !kind.equals("w");
-        if (on && kind.equals("w")) {
+        boolean on = picked.equals(what) || !two();
+        if (on && two()) {
             paint.setColor(alpha(ACCENT, 0.13f));
             c.drawRoundRect(new RectF(x - 31, 111, x + 31, 158), 13, 13, paint);
         }
         paint.setTypeface(BOLD);
         paint.setTextSize(31);
         text(c, v, x, 140, Math.min(31, 31 * 57 / paint.measureText(v)), on ? ACCENT : WHITE, true, 90); // a number is never cut
-        text(c, unit, x, 154, 12, on ? ACCENT : SOFT, false, kind.equals("w") ? 58 : 90);
+        text(c, unit, x, 154, 12, on ? ACCENT : SOFT, false, two() ? 58 : 90);
         spots.add(new Spot(x - 33, 108, x + 33, 162, what));
     }
 
@@ -563,7 +568,7 @@ final class Face extends View {
 
     private static String count(int n, String one, String many) { return n + " " + (n == 1 ? one : many); }
 
-    static String thousands(long n) { return n < 1000 ? String.valueOf(n) : thousands(n / 1000) + "." + String.valueOf(1000 + n % 1000).substring(1); }
+    static String thousands(long n) { return n < 1000 ? String.valueOf(n) : thousands(n / 1000) + (Lang.english() ? "," : ".") + String.valueOf(1000 + n % 1000).substring(1); }
 
     private int title(Canvas c, String s, float y, float size, int most) {
         paint.setTypeface(BOLD);

@@ -116,7 +116,7 @@ public final class Meds extends BroadcastReceiver {
             m.cancel(ID);
             return;
         }
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Einnahme", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel channel = new NotificationChannel(CHANNEL, Lang.t("Einnahme"), NotificationManager.IMPORTANCE_HIGH);
         channel.enableVibration(true);
         m.createNotificationChannel(channel);
 
@@ -129,11 +129,11 @@ public final class Meds extends BroadcastReceiver {
         String text = String.join(", ", names);
         PendingIntent page = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class).putExtra("tab", "meds").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent taken = PendingIntent.getBroadcast(c, 1, new Intent(c, Meds.class).setAction(TAKEN).putExtra("ids", ids.toArray(new String[0])).putExtra("day", day).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Action.Builder button = new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_pill), one ? "Genommen" : "Alle genommen", taken);
+        Notification.Action.Builder button = new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_pill), one ? Lang.t("Genommen") : Lang.t("Alle genommen"), taken);
         if (!visible && android.os.Build.VERSION.SDK_INT >= 31) button.setAuthenticationRequired(true);
-        Notification cover = new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_pill).setColor(0xFF045A7E).setContentTitle("Erinnerung").setContentText("Zum Ansehen entsperren").setContentIntent(page).build();
+        Notification cover = new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_pill).setColor(0xFF045A7E).setContentTitle(Lang.t("Erinnerung")).setContentText(Lang.t("Zum Ansehen entsperren")).setContentIntent(page).build();
         Notification.Builder b = new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_pill).setColor(0xFF045A7E)
-                .setContentTitle(one ? "Einnahme: " + text : "Einnahme: " + open.size() + " Mittel").setContentText(one ? "Antippen für Hinweise" : text)
+                .setContentTitle(one ? Lang.t("Einnahme: ") + text : Lang.t("Einnahme: ") + open.size() + Lang.t(" Mittel")).setContentText(one ? Lang.t("Antippen für Hinweise") : text)
                 .setCategory(Notification.CATEGORY_REMINDER).setVisibility(visible ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE).setPublicVersion(cover)
                 .setOnlyAlertOnce(!rings).setContentIntent(page).addAction(button.build());
         if (!one) b.setStyle(new Notification.BigTextStyle().bigText(text));

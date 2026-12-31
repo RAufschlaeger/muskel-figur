@@ -28,6 +28,7 @@ public final class WatchActivity extends Activity implements Face.Tap {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Lang.of(this, "");
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         face = new Face(this, this);
         setContentView(face);
@@ -67,10 +68,11 @@ public final class WatchActivity extends Activity implements Face.Tap {
                 return;
             }
             clock.removeCallbacksAndMessages(null);
+            Lang.of(this, o.optString("lang"));
             face.show(o);
             if (!o.optString("note").isEmpty()) shake(GOOD);
         } catch (JSONException e) {
-            face.wrong("Die Antwort war nicht lesbar.", "Antwort nicht lesbar");
+            face.wrong(Lang.t("Die Antwort war nicht lesbar."), Lang.t("Antwort nicht lesbar"));
         }
     }
 
@@ -100,10 +102,10 @@ public final class WatchActivity extends Activity implements Face.Tap {
         if (open != this) return;
         clock.removeCallbacksAndMessages(null);
         Peer.phone = null;
-        if (error.isEmpty()) face.wrong("Keine Antwort. Ist Muskel Figur auf dem Handy aktuell?", "Keine Antwort, nochmal");
-        else if (error.equals(Wear.ALONE)) face.wrong("Handy nicht verbunden. Ist Bluetooth an?", "Handy nicht verbunden");
-        else if (error.equals(Wear.MISSING) || error.equals(Wear.SILENT)) face.wrong("Google Play-Dienste antworten nicht.", "Play-Dienste antworten nicht");
-        else face.wrong("Fehler: " + error, error);
+        if (error.isEmpty()) face.wrong(Lang.t("Keine Antwort. Ist Muskel Figur auf dem Handy aktuell?"), Lang.t("Keine Antwort, nochmal"));
+        else if (error.equals(Wear.ALONE)) face.wrong(Lang.t("Handy nicht verbunden. Ist Bluetooth an?"), Lang.t("Handy nicht verbunden"));
+        else if (error.equals(Wear.MISSING) || error.equals(Wear.SILENT)) face.wrong(Lang.t("Google Play-Dienste antworten nicht."), Lang.t("Play-Dienste antworten nicht"));
+        else face.wrong(Lang.t("Fehler: ") + error, error);
     }
 
     @Override

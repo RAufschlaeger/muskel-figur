@@ -47,11 +47,11 @@ public final class Rest extends BroadcastReceiver {
             return;
         }
         NotificationManager n = app.getSystemService(NotificationManager.class);
-        NotificationChannel quiet = new NotificationChannel("rest", "Satzpause läuft", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel quiet = new NotificationChannel("rest", Lang.t("Satzpause läuft"), NotificationManager.IMPORTANCE_LOW);
         quiet.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         quiet.setShowBadge(false);
         n.createNotificationChannel(quiet);
-        n.notify(ID, base(app, "rest").setContentTitle("Pause").setWhen(end).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true).setOngoing(true).setTimeoutAfter(length + 5000).build());
+        n.notify(ID, base(app, "rest").setContentTitle(Lang.t("Pause")).setWhen(end).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true).setOngoing(true).setTimeoutAfter(length + 5000).build());
     }
 
     static void stop(Context c) {
@@ -84,15 +84,15 @@ public final class Rest extends BroadcastReceiver {
             if (v != null) v.vibrate(VibrationEffect.createWaveform(BUZZ, -1), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
             return;
         }
-        NotificationChannel loud = new NotificationChannel("restover", "Satzpause vorbei", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel loud = new NotificationChannel("restover", Lang.t("Satzpause vorbei"), NotificationManager.IMPORTANCE_HIGH);
         loud.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         loud.enableVibration(true);
         loud.setVibrationPattern(BUZZ);
         loud.setShowBadge(false);
         n.createNotificationChannel(loud);
         org.json.JSONObject step = Store.start(c) == 0 ? null : Coach.next(c);
-        Notification.Builder b = base(c, "restover").setContentTitle("Pause vorbei").setContentText(step == null ? "Weiter mit dem nächsten Satz" : step.optString("n") + ", " + step.optString("text")).setAutoCancel(true).setTimeoutAfter(30000).setLocalOnly(Peer.near(c)); // else a paired watch shows it too, with the button
-        if (step != null) b.addAction(Notifier.button(c, ActionReceiver.SET, "Satz fertig"));
+        Notification.Builder b = base(c, "restover").setContentTitle(Lang.t("Pause vorbei")).setContentText(step == null ? Lang.t("Weiter mit dem nächsten Satz") : step.optString("n") + ", " + step.optString("text")).setAutoCancel(true).setTimeoutAfter(30000).setLocalOnly(Peer.near(c)); // else a paired watch shows it too, with the button
+        if (step != null) b.addAction(Notifier.button(c, ActionReceiver.SET, Lang.t("Satz fertig")));
         n.notify(ID, b.build());
     }
 

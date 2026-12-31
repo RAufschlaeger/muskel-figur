@@ -1,6 +1,6 @@
 # Mitmachen
 
-Schön, dass du helfen willst. *English is fine for issues and pull requests. The app itself speaks German.*
+Schön, dass du helfen willst. *English is fine for issues and pull requests. The app speaks German and English: texts are written in German in the code, `lang/en.json` holds the English ones.*
 
 ## Ideen und Fehler
 
@@ -45,13 +45,14 @@ Der Browser zeigt die App mit erfundenen Daten. F12 und das Gerätesymbol schalt
 ["klimmzug", "Klimmzüge", "Neutraler Griff", "r", ["lat", "bizeps"]]
 ```
 
-   Die Art ist `w` (Wiederholungen und kg), `r` (Wiederholungen), `s` (Sekunden) oder `m` (Minuten). Der erste Muskel ist der Hauptmuskel. Die Kürzel der Muskeln stehen in `data.part.js`. Wird erst die eine und dann die andere Seite trainiert, gehört das Kürzel der Übung auch in `SIDED`.
+   Die Art ist `w` (Wiederholungen und kg), `r` (Wiederholungen), `s` (Sekunden), `h` (Sekunden und kg) oder `m` (Minuten). Der erste Muskel ist der Hauptmuskel. Die Kürzel der Muskeln stehen in `data.part.js`. Wird erst die eine und dann die andere Seite trainiert, gehört das Kürzel der Übung auch in `SIDED`.
 
 2. **Zeichnen** in `anim.part.js` unter `DRAW`: Start- und Endhaltung als Winkel. Kopiere eine ähnliche Übung und ändere sie. Was die Buchstaben bedeuten, steht oben in der Datei.
 3. **Erklären** in derselben Datei unter `HOW`: drei Schritte und ein Satz, worauf man achten soll. In eigenen Worten, nicht abgeschrieben.
 4. Bei Übungen mit Gewicht: ein Startwert in `load.part.js`, vorsichtig geschätzt.
 5. Große Übungen für mehrere Muskeln, Aufwärmen und Dehnen: in die Listen am Anfang von `day.part.js`. Alles andere kommt von selbst in die Vorschläge.
-6. Ansehen: **Übungen**, deine Übung, **So geht es**. Die Uhr bekommt die Zeichnung von selbst.
+6. Auf Englisch: `python lang.py` nennt alle Texte, die in `lang/en.json` noch fehlen. Trag sie dort ein.
+7. Ansehen: **Übungen**, deine Übung, **So geht es**. Die Uhr bekommt die Zeichnung von selbst.
 
 ## Beispiel: eine neue Funktion
 
@@ -61,9 +62,14 @@ Braucht die Funktion Android, bekommt sie eine Methode in der Klasse `Bridge` (`
 
 Mit Claude Code geht es auch: `CLAUDE.md` enthält die Regeln des Projekts.
 
+## Texte auf Englisch
+
+Im Code steht nur Deutsch. `make.py` macht daraus mit `lang/en.json` eine zweite Seite und bricht ab, wenn ein Text fehlt. In Java stehen Texte in `Lang.t("…")`. Was der Code einsetzt, heißt in der Tabelle `{0}`, `{1}` und so weiter: `"Satz {0} von {1}": "Set {0} of {1}"`. Braucht ein Wort je Datei ein anderes Englisch, steht die Datei davor: `"page:Training"`. Texte nur für die KI bleiben Deutsch, zwischen `//<de` und `//de>`.
+
 ## Prüfen
 
 ```sh
+python lang.py                                         # fehlt etwas auf Englisch?
 python dev.py pruefen                                  # keine privaten Dateien dabei?
 pip install -r requirements-dev.txt
 playwright install chromium
@@ -90,7 +96,7 @@ git push -u origin meine-idee
 - **Nichts ungefragt ins Internet.** Alles, was Daten verschickt, ist am Anfang aus und erklärt sich vor dem Einschalten.
 - **Nur eigene oder frei lizenzierte Inhalte.** Keine kopierten Texte, Bilder, Symbole oder Bibliotheken ohne Rücksprache. Neues kommt in `THIRD_PARTY.md`.
 - **Aussagen mit Quelle.** Fakten zu Nahrung oder Training bekommen einen Beleg in `docs/QUELLEN.md`.
-- **Einfache Sprache.** Deutsch, per Du, kurze Sätze.
+- **Einfache Sprache.** Deutsch, per Du, kurze Sätze, und dasselbe auf Englisch.
 - **Alte Daten überleben.** Gespeicherte Namen und Formen nicht umbenennen.
 
 ## Lizenz deiner Beiträge

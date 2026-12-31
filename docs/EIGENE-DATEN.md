@@ -28,7 +28,7 @@ Alles außer `app` ist freiwillig. Beispiel mit erfundenen Werten:
 - `months` und `from`: Krafttrainings je Monat, wenn du nur die Anzahl kennst. Ab `from` (Millisekunden) zählt die App selbst.
 - `noweight`: Tage, an denen ein Gewicht aus Health Connect falsch ist, zum Beispiel `["2026-01-31"]`. Die App lässt sie weg.
 - `meds`: gilt nur beim allerersten Start. `time` sind Minuten seit Mitternacht.
-- `apart`: So viele Minuten möchtest du zwischen zwei Mitteln haben, sonst erinnert dich die App.
-- `limits`: Mehr als diese Menge am Tag möchtest du nicht eintragen, sonst erinnert dich die App.
+- `apart`: So viele Minuten möchtest du zwischen zwei Mitteln haben, sonst sagt es dir die App beim Eintragen.
+- `limits`: Mehr als diese Menge am Tag möchtest du nicht eintragen, sonst sagt es dir die App beim Eintragen.
 
 Das sind deine eigenen Regeln. Die App prüft nicht, ob sie stimmen, und bringt selbst keine mit. Lass sie dir in der Praxis oder Apotheke geben.

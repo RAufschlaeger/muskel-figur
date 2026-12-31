@@ -68,7 +68,7 @@ final class Backup {
             try {
                 e.putString("pass", password.isEmpty() ? "" : Chat.lock(password)).putString("salt", Base64.encodeToString(Crypt.random(16), Base64.NO_WRAP)).putString("hash", "").putString("sent", "[]").putBoolean("anew", true);
             } catch (Exception x) {
-                return "Das Passwort ließ sich nicht sicher speichern.";
+                return Lang.t("Das Passwort ließ sich nicht sicher speichern.");
             }
         }
         e.commit();
@@ -102,7 +102,7 @@ final class Backup {
         SharedPreferences.Editor e = p.edit();
         try {
             JSONObject there = look(c, e);
-            if (!p.getBoolean("known", false) && there.getJSONArray("data").length() > 0) throw new Need("choose", "Auf dem Server liegt schon ein Backup.");
+            if (!p.getBoolean("known", false) && there.getJSONArray("data").length() > 0) throw new Need("choose", Lang.t("Auf dem Server liegt schon ein Backup."));
             String password = password(c);
             byte[] salt = Base64.decode(p.getString("salt", ""), Base64.NO_WRAP), all = collect(c).toString().getBytes(StandardCharsets.UTF_8);
             String hash = Crypt.sha(all), day = LocalDate.now().toString();
@@ -136,7 +136,7 @@ final class Backup {
         try {
             byte[] b = call(c, "GET", "/data/" + day, day, null);
             String pass = password.isEmpty() ? password(c) : password;
-            if (Crypt.locked(b) && pass.isEmpty()) throw new Need("password", "Dieses Backup ist mit einem Passwort geschützt.");
+            if (Crypt.locked(b) && pass.isEmpty()) throw new Need("password", Lang.t("Dieses Backup ist mit einem Passwort geschützt."));
             JSONObject o = open(b, pass);
             // All photos are fetched before anything is replaced.
             Set<String> want = names(o.getJSONArray("photos"));
@@ -153,7 +153,7 @@ final class Backup {
             write(new File(c.getFilesDir(), BEFORE), Crypt.pack(collect(c).toString().getBytes(StandardCharsets.UTF_8), "", new byte[16]));
             fill(c, o);
             if (Crypt.locked(b) && prefs(c).getString("pass", "").isEmpty()) e.putString("pass", Chat.lock(pass)).putString("salt", Base64.encodeToString(Crypt.random(16), Base64.NO_WRAP)).putBoolean("anew", true);
-            e.putBoolean("known", true).putString("hash", "").putString("sent", new JSONArray(want).toString()).putString("said", "Stand vom " + day.substring(8) + "." + day.substring(5, 7) + ". wiederhergestellt." + (missing == 0 ? "" : " " + missing + (missing == 1 ? " Foto fehlte" : " Fotos fehlten") + " auf dem Server."));
+            e.putBoolean("known", true).putString("hash", "").putString("sent", new JSONArray(want).toString()).putString("said", Lang.t("Stand vom ") + (Lang.english() ? day : day.substring(8) + "." + day.substring(5, 7) + ".") + Lang.t(" wiederhergestellt.") + (missing == 0 ? "" : " " + missing + (missing == 1 ? Lang.t(" Foto fehlte") : Lang.t(" Fotos fehlten")) + Lang.t(" auf dem Server.")));
         } catch (Exception x) {
             explain(e, x);
         } finally {
@@ -170,7 +170,7 @@ final class Backup {
         try {
             fill(c, open(Files.readAllBytes(f.toPath()), ""));
             f.delete();
-            e.putString("hash", "").putString("sent", "[]").putString("said", "Der vorherige Stand ist zurück.");
+            e.putString("hash", "").putString("sent", "[]").putString("said", Lang.t("Der vorherige Stand ist zurück."));
         } catch (Exception x) {
             explain(e, x);
         } finally {
@@ -184,7 +184,7 @@ final class Backup {
         SharedPreferences.Editor e = prefs(c).edit();
         try {
             call(c, "DELETE", "", "", null);
-            e.putBoolean("on", false).putString("list", "[]").putString("hash", "").putString("sent", "[]").putLong("at", 0).putLong("since", 0).putString("error", "").putString("need", "").putString("said", "Das Backup auf dem Server ist gelöscht.");
+            e.putBoolean("on", false).putString("list", "[]").putString("hash", "").putString("sent", "[]").putLong("at", 0).putLong("since", 0).putString("error", "").putString("need", "").putString("said", Lang.t("Das Backup auf dem Server ist gelöscht."));
         } catch (Exception x) {
             explain(e, x);
         } finally {
@@ -203,9 +203,9 @@ final class Backup {
 
     private static void explain(SharedPreferences.Editor e, Exception x) {
         String say = x instanceof Need || x.getClass() == IOException.class || x instanceof Missing ? x.getMessage()
-                : x instanceof GeneralSecurityException ? "Das Passwort passt nicht zu diesem Backup."
-                : x instanceof IOException ? "Dein Server ist gerade nicht erreichbar. Ist Tailscale an?" : "Das Backup war nicht lesbar.";
-        e.putString("error", say == null ? "Verbindung unterbrochen." : say).putString("need", x instanceof Need ? ((Need) x).what : x instanceof GeneralSecurityException ? "password" : "");
+                : x instanceof GeneralSecurityException ? Lang.t("Das Passwort passt nicht zu diesem Backup.")
+                : x instanceof IOException ? Lang.t("Dein Server ist gerade nicht erreichbar. Ist Tailscale an?") : Lang.t("Das Backup war nicht lesbar.");
+        e.putString("error", say == null ? Lang.t("Verbindung unterbrochen.") : say).putString("need", x instanceof Need ? ((Need) x).what : x instanceof GeneralSecurityException ? "password" : "");
     }
 
     /** All settings and entries, with their kinds, in a fixed order. Never an access key. */
@@ -223,8 +223,8 @@ final class Backup {
 
     private static JSONObject open(byte[] b, String password) throws IOException, GeneralSecurityException, JSONException {
         JSONObject o = new JSONObject(new String(Crypt.unpack(b, password), StandardCharsets.UTF_8));
-        if (!"muskel-figur-backup".equals(o.optString("app"))) throw new IOException("Das ist kein Backup dieser App.");
-        if (o.getInt("version") > 1) throw new IOException("Dieses Backup stammt aus einer neueren Version. Aktualisiere zuerst die App.");
+        if (!"muskel-figur-backup".equals(o.optString("app"))) throw new IOException(Lang.t("Das ist kein Backup dieser App."));
+        if (o.getInt("version") > 1) throw new IOException(Lang.t("Dieses Backup stammt aus einer neueren Version. Aktualisiere zuerst die App."));
         return o;
     }
 
@@ -266,7 +266,7 @@ final class Backup {
     private static void write(File f, byte[] b) throws IOException {
         File part = new File(f.getPath() + ".part");
         try (FileOutputStream o = new FileOutputStream(part)) { o.write(b); }
-        if (!part.renameTo(f)) throw new IOException("Kein Platz auf dem Handy.");
+        if (!part.renameTo(f)) throw new IOException(Lang.t("Kein Platz auf dem Handy."));
     }
 
     private static String password(Context c) throws Exception {
@@ -275,7 +275,7 @@ final class Backup {
     }
 
     private static final class Missing extends IOException {
-        Missing() { super("Dieser Stand liegt nicht mehr auf dem Server."); }
+        Missing() { super(Lang.t("Dieser Stand liegt nicht mehr auf dem Server.")); }
     }
 
     /** What is there. Without the plugin the gateway answers with a page of its own. */
@@ -286,19 +286,19 @@ final class Backup {
             e.putString("list", o.getJSONArray("data").toString());
             return o;
         } catch (JSONException | Missing x) {
-            throw new Need("plugin", "Auf dem Server fehlt noch die Erweiterung für Backups.");
+            throw new Need("plugin", Lang.t("Auf dem Server fehlt noch die Erweiterung für Backups."));
         }
     }
 
     private static void put(Context c, String path, String day, byte[] b) throws Exception {
         JSONObject o = new JSONObject(new String(call(c, "PUT", path, day, b), StandardCharsets.UTF_8));
-        if (!Crypt.sha(b).equals(o.optString("sha256"))) throw new IOException("Das Backup kam nicht vollständig an.");
+        if (!Crypt.sha(b).equals(o.optString("sha256"))) throw new IOException(Lang.t("Das Backup kam nicht vollständig an."));
     }
 
     private static byte[] call(Context c, String how, String path, String day, byte[] b) throws Exception {
         SharedPreferences p = Chat.prefs(c);
         String url = p.getString("url", "");
-        if (!"claw".equals(p.getString("kind", "")) || !url.endsWith("/v1")) throw new Need("off", "Verbinde zuerst im Chat deinen OpenClaw-Agenten.");
+        if (!"claw".equals(p.getString("kind", "")) || !url.endsWith("/v1")) throw new Need("off", Lang.t("Verbinde zuerst im Chat deinen OpenClaw-Agenten."));
         HttpURLConnection u = (HttpURLConnection) new URL(url.substring(0, url.length() - 3) + "/muskel-figur/backup" + path).openConnection();
         try {
             u.setInstanceFollowRedirects(false); // the key goes to this address and no other
@@ -315,12 +315,12 @@ final class Backup {
                 try (OutputStream o = u.getOutputStream()) { o.write(b); }
             }
             int code = u.getResponseCode();
-            if (code == 401 || code == 403) throw new IOException("Der Server hat das Token abgelehnt. Prüfe es in den Chat-Einstellungen.");
+            if (code == 401 || code == 403) throw new IOException(Lang.t("Der Server hat das Token abgelehnt. Prüfe es in den Chat-Einstellungen."));
             if (code == 404) throw new Missing();
-            if (code != 200) throw new IOException(code == 503 ? "Dein Server startet gerade. Versuche es gleich noch einmal." : "Der Server hat das Backup nicht angenommen (" + code + ").");
-            byte[] got = Chat.bytes(u.getInputStream(), 30000000, "Das Backup ist zu groß.");
+            if (code != 200) throw new IOException(code == 503 ? Lang.t("Dein Server startet gerade. Versuche es gleich noch einmal.") : Lang.t("Der Server hat das Backup nicht angenommen (") + code + ").");
+            byte[] got = Chat.bytes(u.getInputStream(), 30000000, Lang.t("Das Backup ist zu groß."));
             String sum = u.getHeaderField("X-Sha256");
-            if (sum != null && !sum.equals(Crypt.sha(got))) throw new IOException("Das Backup kam nicht vollständig an.");
+            if (sum != null && !sum.equals(Crypt.sha(got))) throw new IOException(Lang.t("Das Backup kam nicht vollständig an."));
             return got;
         } finally {
             u.disconnect();

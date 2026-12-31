@@ -7,7 +7,7 @@ function weekData(back) {
   const from = mondayOf(back), to = shift(from, 7), a = new Date(dayMs(from)).setHours(0, 0, 0, 0), b = new Date(dayMs(to)).setHours(0, 0, 0, 0), days = Array.from({ length: 7 }, (_, i) => shift(from, i)).filter(d => d <= H.day), log = S.log.filter(x => x.start >= a && x.start < b);
   const four = [1, 2, 3, 4].map(n => { const p = new Date(dayMs(shift(from, -7 * n))).setHours(0, 0, 0, 0), q = new Date(dayMs(shift(from, 7 - 7 * n))).setHours(0, 0, 0, 0); return S.log.filter(x => x.start >= p && x.start < q).length; });
   const mean = (k, n, at) => { const l = span(k, at, n); return l.length ? avg(l) : null; }, kg = (at, n) => { const l = H.weights.filter(w => w.day >= at && w.day < shift(at, n)); return l.length ? avg(l.map(w => w.kg)) : null; };
-  const other = F.sport.filter(x => kindOf(x) !== "Krafttraining" && x.at >= a && x.at < b), meds = days.flatMap(d => planned(d).map(m => took(m.id, d)));
+  const other = F.sport.filter(x => kindOf(x) !== LIFT && x.at >= a && x.at < b), meds = days.flatMap(d => planned(d).map(m => took(m.id, d)));
   return { back, from, days, log, before: avg(four), min: sum(log, x => x.min), sets: sum(log, x => sum(x.ex || [], e => e.sets.length)), muscles: ALL.filter(m => log.some(x => x.sel.includes(m))), other, bests: bestsIn(a, b), habits: sum(days, d => (Q.done[d] || []).length),
     meds: meds.length ? [meds.filter(Boolean).length, meds.length] : null, kg: [kg(from, 7), kg(shift(from, -7), 7)], ...Object.fromEntries(["s", "sl", pulseKey()].map(k => [k === "r" || k === "n" ? "pulse" : k, [mean(k, 7, from), mean(k, 28, shift(from, -28)), k]])) };
 }
@@ -16,9 +16,9 @@ const versus = (now, old, text, close) => (old == null || Math.abs(now - old) < 
 function weekWords(w) {
   const out = [], missed = Object.keys(GROUPS).filter(g => !GROUPS[g].some(m => w.muscles.includes(m)));
   out.push(!w.log.length ? "In dieser Woche steht kein Krafttraining im Verlauf." : `Du hast ${w.log.length} × Krafttraining gemacht, zusammen ${hoursOf(w.min)}${w.sets ? ` mit ${count(w.sets, "Satz", "Sätzen")}` : ""}${versus(w.log.length, w.before, n => num(Math.round(n * 10) / 10), 0.5)}.`);
-  if (w.muscles.length && missed.length) out.push(`${w.back ? "Nicht" : "Noch nicht"} dabei: ${missed.join(", ")}.`);
+  if (w.muscles.length && missed.length) out.push(`${w.back ? "Nicht" : "Noch nicht"} dabei: ${missed.map(shown).join(", ")}.`);
   if (w.bests.length) out.push(`${count(w.bests.length, "neuer Bestwert", "neue Bestwerte")}: ${w.bests.map(b => `${b.n} (${b.text.replace("Neuer Bestwert: ", "")})`).slice(0, 4).join(", ")}.`);
-  if (w.other.length) { const k = [...new Set(w.other.map(kindOf))].map(n => { const l = w.other.filter(x => kindOf(x) === n), km = sum(l, x => x.d || 0) / 1000; return `${n} ${l.length} ×${km >= 0.05 ? `, ${km.toFixed(1).replace(".", ",")} km` : ""}`; }); out.push(`Außerdem: ${k.join("; ")}.`); }
+  if (w.other.length) { const k = [...new Set(w.other.map(kindOf))].map(n => { const l = w.other.filter(x => kindOf(x) === n), km = sum(l, x => x.d || 0) / 1000; return `${shown(n)} ${l.length} ×${km >= 0.05 ? `, ${km.toFixed(1).replace(".", DOT)} km` : ""}`; }); out.push(`Außerdem: ${k.join("; ")}.`); }
   if (w.s[0] != null) out.push(`Im Schnitt ${show1("s", w.s[0])} Schritte am Tag${versus(w.s[0], w.s[1], n => show1("s", n), 500)}.`);
   if (w.sl[0] != null) out.push(`Schlaf im Schnitt ${show1("sl", w.sl[0])}${versus(w.sl[0], w.sl[1], n => show1("sl", n), 0.3)}.`);
   if (w.pulse[0] != null) out.push(`Ruhepuls im Schnitt ${show1(w.pulse[2], w.pulse[0])}${w.pulse[1] != null ? `, in den 4 Wochen davor ${show1(w.pulse[2], w.pulse[1])}` : ""}.`);
@@ -27,7 +27,7 @@ function weekWords(w) {
   if (w.habits) out.push(`Haltung: ${count(w.habits, "Gewohnheit", "Gewohnheiten")} abgehakt.`);
   return out;
 }
-const weekName = w => `${dateOf(dayMs(w.from)).slice(3)} bis ${dateOf(dayMs(shift(w.from, 6))).slice(3)}`;
+const noDay = day => dateOf(dayMs(day)).replace(/^\S+ /, ""), weekName = w => `${noDay(w.from)} bis ${noDay(shift(w.from, 6))}`;
 function weekPage() {
   const back = ui.week || 0, w = weekData(back), most = Math.max(60, ...w.days.map(d => sum(w.log.filter(x => dayKey(x.start) === d), x => x.min))), oldest = S.log.at(-1)?.start || Date.now();
   return `<div class="page"><h2>Verlauf</h2>${logSeg()}

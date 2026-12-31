@@ -9,7 +9,7 @@ const saveWins = what => { readWins(); Object.assign(W, what); const { seen, kep
 const trainedAt = () => [...S.log.map(x => x.start), ...strong().filter(x => !logged(x)).map(x => x.at)].sort((a, b) => a - b);
 const mondayFor = ms => { const d = dayKey(ms); return shift(d, -((new Date(dayMs(d)).getDay() + 6) % 7)); };
 const byWeek = all => { const m = new Map(); for (const t of all) { const k = mondayFor(t); m.set(k, [...(m.get(k) || []), t]); } return m; };
-const kilos = n => Math.round(n).toLocaleString("de-DE") + " kg";
+const kilos = n => Math.round(n).toLocaleString(LOC) + " kg";
 function weekStreak(all) { // how many weeks in a row reached the goal, up to this one or the last
   const w = byWeek(all), full = k => (w.get(k)?.length || 0) >= W.goal; let k = mondayOf(0), n = 0; if (!full(k)) k = shift(k, -7); while (full(k)) { n++; k = shift(k, -7); } return n;
 }
@@ -18,19 +18,19 @@ function winsNow() {
   for (const n of STEPS_TO.sessions) if (all[n - 1]) add(`count-${n}`, all[n - 1], "star", n === 1 ? "Dein erstes Training" : `${n}. Training`, n === 1 ? "Der Anfang ist gemacht." : `So viele Krafttrainings stehen jetzt in deinem Verlauf.`);
   let run = 0, before = null; for (const [k, l] of [...byWeek(all)].sort((a, b) => a[0].localeCompare(b[0]))) {
     if (l.length < W.goal) { run = 0; before = k; continue; } run = before && shift(before, 7) === k && run ? run + 1 : 1; before = k; const at = l[W.goal - 1];
-    add(`week-${k}`, at, "check", "Wochenziel geschafft", count(W.goal, "Training", "Trainings") + " in dieser Woche."); if (STEPS_TO.weeks.includes(run)) add(`streak-${run}-${k}`, at, "star", `${run} Wochen in Folge`, "So lange erreichst du dein Wochenziel schon ohne Unterbrechung.");
+    add(`week-${k}`, at, "check", "Wochenziel geschafft", workouts(W.goal) + " in dieser Woche."); if (STEPS_TO.weeks.includes(run)) add(`streak-${run}-${k}`, at, "star", `${run} Wochen in Folge`, "So lange erreichst du dein Wochenziel schon ohne Unterbrechung.");
   }
   all.forEach((t, i) => { const days = i ? Math.round((t - all[i - 1]) / 86400000) : 0; if (days >= 14) add(`back-${t}`, t, "body", "Wieder dabei", `Dein erstes Training nach ${days} Tagen. Fang ruhig leichter an.`); });
   let kg = 0; for (const x of [...S.log].reverse()) { const old = kg; kg += sum(x.ex || [], e => sum(e.sets, s => (s.r || 0) * (s.w || 0))); for (const n of STEPS_TO.kg) if (old < n && kg >= n) add(`moved-${n}`, x.start, "weight", kilos(n) + " bewegt", "Alle Sätze mit Gewicht zusammengerechnet."); }
   for (const b of bestsIn(0, now + 1)) add(`best-${b.id}-${b.at}`, b.at, "weight", "Neuer Bestwert", `${b.n}: ${b.text.replace("Neuer Bestwert: ", "")}`);
-  for (const k of ["Laufen", "Radfahren", "Wandern", "Schwimmen"]) { const l = F.sport.filter(x => x.d && kindOf(x) === k); if (l.length < 5) continue; const top = l.reduce((a, b) => (b.d > a.d ? b : a)); add(`far-${k}-${top.at}`, top.at, "heart", { Laufen: "Dein weitester Lauf", Radfahren: "Deine weiteste Radtour", Wandern: "Deine weiteste Wanderung", Schwimmen: "Deine weiteste Schwimmstrecke" }[k], `${(top.d / 1000).toFixed(1).replace(".", ",")} km.`); }
+  for (const [k, title] of Object.entries({ Laufen: "Dein weitester Lauf", Radfahren: "Deine weiteste Radtour", Wandern: "Deine weiteste Wanderung", Schwimmen: "Deine weiteste Schwimmstrecke" })) { const l = F.sport.filter(x => x.d && kindOf(x) === k); if (l.length < 5) continue; const top = l.reduce((a, b) => (b.d > a.d ? b : a)); add(`far-${k}-${top.at}`, top.at, "heart", title, `${(top.d / 1000).toFixed(1).replace(".", DOT)} km.`); }
   return out;
 }
 // What only shows for a while is kept once it was seen.
 function winsPassing() {
   const out = [], add = (id, at, icon, title, text) => out.push({ id, at, icon, title, text }), all = trainedAt(), [y, m] = H.day.split("-").map(Number), prev = new Date(y, m - 2, 1), now = strengthIn(y, m - 1), old = strengthIn(prev.getFullYear(), prev.getMonth());
   if (old >= 3 && now > old && all.length && dayKey(all.at(-1)).slice(0, 7) === H.day.slice(0, 7)) add(`month-${H.day.slice(0, 7)}`, all.at(-1), "history", `Mehr Trainings als im ${MONTHS[prev.getMonth()]}`, `Diesen Monat schon ${now}, im Monat davor ${old}.`);
-  const year = Object.keys(F.days).filter(d => F.days[d].s && d > shift(H.day, -365)); if (year.length >= 30) for (const d of [H.day, shift(H.day, -1)]) { const v = F.days[d]?.s; if (v >= 8000 && year.every(o => o === d || F.days[o].s < v)) add(`steps-${d}`, dayMs(d), "body", "Dein schrittreichster Tag seit einem Jahr", `${v.toLocaleString("de-DE")} Schritte.`); }
+  const year = Object.keys(F.days).filter(d => F.days[d].s && d > shift(H.day, -365)); if (year.length >= 30) for (const d of [H.day, shift(H.day, -1)]) { const v = F.days[d]?.s; if (v >= 8000 && year.every(o => o === d || F.days[o].s < v)) add(`steps-${d}`, dayMs(d), "body", "Dein schrittreichster Tag seit einem Jahr", `${v.toLocaleString(LOC)} Schritte.`); }
   const mon = mondayOf(1), week = span("s", mon, 7), four = span("s", shift(mon, -28), 28); if (week.length >= 5 && four.length >= 10 && avg(week) >= avg(four) * 1.2) add(`stepsweek-${mon}`, dayMs(mondayOf(0)), "body", "Mehr unterwegs", `Letzte Woche ${show1("s", avg(week))} Schritte am Tag, ${Math.round((avg(week) / avg(four) - 1) * 100)} % mehr als in den 4 Wochen davor.`);
   let n = 0, d = H.day; if (!(Q.done[d] || []).length) d = shift(d, -1); while ((Q.done[d] || []).length) { n++; d = shift(d, -1); } const top = STEPS_TO.habit.filter(x => x <= n).at(-1); if (top) add(`habit-${top}-${shift(d, 1)}`, Date.now(), "check", `${top} Tage Haltung in Folge`, "Jeden Tag mindestens eine Gewohnheit abgehakt.");
   return out;
@@ -63,11 +63,15 @@ function popWins() {
 const closeWin = () => { const el = document.getElementById("cheer"); clearTimeout(popTimer); if (!el || el.hidden) return false; el.hidden = true; el.innerHTML = ""; return true; };
 
 // A block ```feier of the agent: only words, short ones, and nothing about weight or food.
-const NO_CHEER = /(abgenommen|abnehm|abnahme|zunehm|kilo weniger|kalori|schlank|diät|fasten|figur|tablette|medikament|dosis)/i;
+const NO_CHEER = /(abgenommen|abnehm|abnahme|zunehm|kilo weniger|kalori|schlank|diät|fasten|figur|tablette|medikament|dosis|lost weight|lose weight|weight loss|gain weight|calorie|slim|\bdiet|fasting|tablet|medication|\bdose)/i;
 function readCheer(json) { let o; try { o = JSON.parse(json); } catch { return null; } const clean = (t, n) => String(t ?? "").replace(/[*_`#<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n), title = clean(o?.titel, 60), text = clean(o?.text, 200); return !title || NO_CHEER.test(title + " " + text) || /https?:|www\./i.test(title + text) ? null : { title, text, icon: "star", by: "agent", ...(o.art === "anstoss" ? { art: "anstoss" } : {}) }; }
+//<de
 const CHEER_RULES = "Hat die Person etwas Besonderes geschafft oder sich gesteigert, darfst du das feiern: Hänge höchstens einen Block an, der mit ```feier beginnt, mit JSON darin: {\"titel\":\"höchstens 40 Zeichen\",\"text\":\"höchstens 140 Zeichen\"}. Für einen kleinen Anstoß statt eines Erfolgs ergänze \"art\":\"anstoss\". Die App blendet ihn ein. Nimm nur, was wirklich in den Daten oder ihrer Nachricht steht, und nichts, was schon unter ERFOLGE steht. Feiere nie Gewicht, Aussehen, Essen, Tabletten oder Training trotz Schmerzen, und mach kein schlechtes Gewissen.";
+//de>
 const cheerFromChat = () => { const m = C.msgs.at(-1); if (!W.agent || m?.r !== "assistant" || Date.now() - m.at > 3600000) return; const x = pieces(m.t).find(y => y.cheer != null), w = x && readCheer(x.cheer); if (w) winOnce({ ...w, id: "agent-" + m.at, at: m.at }, true); };
-const winFacts = () => { const l = winList().slice(0, 8), n = byWeek(trainedAt()).get(mondayOf(0))?.length || 0; return `ZIEL: ${count(W.goal, "Training", "Trainings")} pro Woche, diese Woche ${n}.${l.length ? "\nERFOLGE, schon gefeiert: " + l.map(w => `${w.title} (${dateOf(w.at)}) ${w.text}`).join("; ") : ""}`; };
+//<de
+const winFacts = () => { const l = winList().slice(0, 8), n = byWeek(trainedAt()).get(mondayOf(0))?.length || 0; return `ZIEL: ${workouts(W.goal)} pro Woche, diese Woche ${n}.${l.length ? "\nERFOLGE, schon gefeiert: " + l.map(w => `${w.title} (${dateOf(w.at)}) ${w.text}`).join("; ") : ""}`; };
+//de>
 
 // The nudges of the next days. The phone shows one only if no training came in between (Cheer.java).
 function nudgePlan() {

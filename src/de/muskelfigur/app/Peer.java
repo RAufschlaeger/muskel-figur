@@ -76,7 +76,7 @@ final class Peer {
             byte[] b = new byte[16384];
             for (int n; (n = in.read(b)) > 0; ) apk.write(b, 0, n);
         } catch (IOException e) {
-            Store.put(app, "watchSaid", "In dieser App fehlt die Version für die Uhr.");
+            Store.put(app, "watchSaid", Lang.t("In dieser App fehlt die Version für die Uhr."));
             return;
         }
         Store.put(app, "watchSaid", "sending");
@@ -110,7 +110,7 @@ final class Peer {
         SharedPreferences p = Store.prefs(c);
         long now = System.currentTimeMillis(), start = Store.start(c), fresh = p.getLong("fresh", 0);
         try {
-            JSONObject o = new JSONObject().put("v", 1).put("start", start).put("run", start == 0 ? -1 : now - start).put("rest", Math.max(0, Rest.until(c) - now)).put("restLen", p.getInt("restLen", 45)).put("pause", PAUSE).put("note", said);
+            JSONObject o = new JSONObject().put("v", 1).put("lang", Lang.code()).put("start", start).put("run", start == 0 ? -1 : now - start).put("rest", Math.max(0, Rest.until(c) - now)).put("restLen", p.getInt("restLen", 45)).put("pause", PAUSE).put("note", said);
             if (start == 0 && fresh != 0) o.put("last", p.getInt("last", 0)).put("sum", sum(c));
             JSONObject step = Coach.next(c);
             if (step != null) plan(c, o);

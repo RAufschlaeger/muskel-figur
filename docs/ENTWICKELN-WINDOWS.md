@@ -47,9 +47,10 @@ Der zweite Befehl legt ein **öffentliches** Repository an, hinterlegt den Schl�
 ## Neue Funktion bauen
 
 1. Hol den neuesten Stand: `git pull`
-2. Starte die Vorschau: `python dev.py vorschau`. Der Browser zeigt die App mit erfundenen Daten. Drücke F12 und dann das Gerätesymbol für die Handygröße.
+2. Starte die Vorschau: `python dev.py vorschau`. Der Browser zeigt die App mit erfundenen Daten. Drücke F12 und dann das Gerätesymbol für die Handygröße. Auf Englisch: `http://127.0.0.1:8000/?en`
 3. Ändere den Code, zum Beispiel in Visual Studio Code oder mit Claude Code, und drücke im Browser F5.
-4. Veröffentliche die neue Version:
+4. Neue Texte brauchen auch Englisch: `python lang.py` nennt, was in `lang/en.json` fehlt.
+5. Veröffentliche die neue Version:
 
 ```powershell
 python dev.py version 4.1 "Neue Übungen für den Rücken"
@@ -57,7 +58,7 @@ python dev.py version 4.1 "Neue Übungen für den Rücken"
 
 Das erhöht die Versionsnummer, macht Commit und Tag und lädt hoch. GitHub baut und signiert beide APKs.
 
-5. Auf dem Handy: das Schloss oben rechts, **Über die App und Updates, Jetzt nach Updates suchen**, dann die Karte antippen. Danach **Uhr aktualisieren**, wenn die Karte dafür erscheint.
+6. Auf dem Handy: das Schloss oben rechts, **Über die App und Updates, Jetzt nach Updates suchen**, dann die Karte antippen. Danach **Uhr aktualisieren**, wenn die Karte dafür erscheint.
 
 Nur sichern, ohne neue Version:
 
@@ -87,7 +88,7 @@ Kamera, Mitteilungen, Health Connect, Uhr und der echte Chat laufen nur auf den 
 | `look.part.js` | Fotos einordnen lassen, in die Galerie speichern und teilen |
 | `keep.part.js` | Trainingsbild speichern und an den Agenten schicken |
 | `load.part.js` | Startgewichte aus Alter, Körpergewicht und verwandten Übungen |
-| `health.part.js`, `tips.part.js` | Einnahme, Gewicht, Hinweise |
+| `health.part.js`, `tips.part.js` | Einnahme, Gewicht, wann man etwas nimmt |
 | `fit.part.js` | Uhr-Werte, Trends und Aktivitäten |
 | `chat.part.js`, `picture.part.js`, `photo.part.js` | Chat, Bilder in Antworten, eigene Fotos, Mitteilungen an den Agenten |
 | `posture.part.js` | Haltung im Alltag: Gewohnheiten und Erinnerung |
@@ -95,6 +96,9 @@ Kamera, Mitteilungen, Health Connect, Uhr und der echte Chat laufen nur auf den 
 | `rest.part.js`, `coach.part.js` | Satzpause und geführtes Training |
 | `best.part.js`, `week.part.js` | Bestwerte und Wochenrückblick |
 | `camera.part.js`, `entry.part.js` | Kamera mit Körperform und Ansage, Eintragen per Chat |
+| `teach.part.js` | Eigene Übungen, auch von der KI vorgeschlagene, mit Anleitung |
+| `voice.part.js`, dazu `Listen.java`, `Speak.java` | Sprechen statt tippen, Antworten vorlesen |
+| `lang/en.json`, `lang.py`, dazu `Lang.java` | Englisch |
 | `win.part.js` | Erfolge, Wochenziel, Anstöße (Mitteilungen dazu: `Cheer.java`) |
 | `watch.part.js` | Zeichnungen der Übungen für die Uhr |
 | `uhr/`, dazu `Peer.java`, `Wear.java`, `WearIn.java` in `src/` | App für die Uhr, die Verbindung zu ihr und ihr Update (`Fresh.java`) |

@@ -2,7 +2,7 @@
 
 Krafttraining auf Android, mit Bedienung am Handgelenk. Ohne Konto, ohne Werbung, ohne eigenen Server.
 
-*English: An open-source strength training app for Android phones and Wear OS watches, in German. No account, no ads, no tracking. The optional chat talks to your own OpenClaw agent. Contributions are welcome, in English too: [CONTRIBUTING.md](CONTRIBUTING.md).*
+*English: An open-source strength training app for Android phones and Wear OS watches, in English and German. No account, no ads, no tracking. The optional chat talks to your own OpenClaw agent. Contributions are welcome, in English too: [CONTRIBUTING.md](CONTRIBUTING.md).*
 
 | Geführtes Training | Bestwerte | Wochenrückblick | Chat, freiwillig |
 |---|---|---|---|
@@ -14,13 +14,14 @@ Krafttraining auf Android, mit Bedienung am Handgelenk. Ohne Konto, ohne Werbung
 
 ## Was sie kann
 
-- **Training:** vom Sperrbildschirm starten, Übung für Übung mit Sätzen und Pausen, bewegte Anleitungen, eigene Übungen
+- **Training:** vom Sperrbildschirm starten, Übung für Übung mit Sätzen und Pausen, bewegte Anleitungen, eigene Übungen. Neue kann deine KI im Chat vorschlagen, mit Anleitung
 - **Vorschläge:** ein ganzes Training für ausgeruhte Muskeln, vom Aufwärmen am Boden bis zur Dehnung, für 45 bis 100 Minuten und mit passenden Gewichten. Auf Wunsch stellt es deine eigene KI zusammen
 - **Überblick:** Bestwerte, Wochenziel, Wochenrückblick, Trends und nach jedem Training ein Bild mit den beanspruchten Muskeln
 - **Uhr:** Satz speichern und Pause am Handgelenk
 - **Fitness:** Schritte, Schlaf, Puls, Gewicht und Aktivitäten aus Health Connect
 - **Alltag:** Haltungstipps, Haltungsfotos, Erinnerungen für Nahrungsergänzung und Tabletten, nach Wochentagen oder alle paar Tage
-- **Freiwillig:** Chat mit deiner eigenen KI, Backup auf deinem eigenen Server
+- **Freiwillig:** Chat mit deiner eigenen KI, getippt oder gesprochen, Backup auf deinem eigenen Server
+- **Sprachen:** Deutsch und Englisch, auf Handy und Uhr
 
 ## Was du brauchst
 
@@ -46,7 +47,7 @@ Ausführlich, auch mit Obtainium und einer Übersicht aller Dateien: [Installier
 
 ## Chat, nur wenn du willst
 
-Der Chat ist am Anfang **aus**. Ohne ihn fehlt nur die Seite „Chat“, alles andere bleibt gleich, und nichts geht an eine KI. Einschalten kannst du ihn hinter dem Schloss oben rechts. Er spricht mit deinem eigenen OpenClaw-Agenten, zum Beispiel einem Gesundheits-Agenten `openclaw/health`: [Anleitung](docs/OPENCLAW.md)
+Der Chat ist am Anfang **aus**. Ohne ihn fehlt nur die Seite „Chat“, alles andere bleibt gleich, und nichts geht an eine KI. Einschalten kannst du ihn hinter dem Schloss oben rechts. Er verbindet dich mit deinem eigenen OpenClaw-Agenten, zum Beispiel einem Gesundheits-Agenten `openclaw/health`: [Anleitung](docs/OPENCLAW.md)
 
 ## Mitmachen
 

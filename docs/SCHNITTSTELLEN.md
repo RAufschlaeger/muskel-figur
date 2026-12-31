@@ -7,6 +7,8 @@ Training, Übungen, Vorschläge, Bestwerte und Erinnerungen laufen ganz auf dem 
 | Schritte, Schlaf, Puls, Aktivitäten, Gewicht | **Health Connect**, nur lesen. Die Werte kommen aus der App deiner Uhr, zum Beispiel Samsung Health | aus | `Health.java`, `fit.part.js` |
 | App auf der Uhr | **Wear OS** über den Data Layer der Google Play-Dienste | nur mit installierter Uhr-App | `Wear.java`, `WearIn.java`, `Peer.java`, `uhr/` |
 | Chat, Fotos besprechen, Eingaben mitteilen | **OpenClaw**-Gateway über `/v1/chat/completions`, zum Beispiel mit dem Agenten `openclaw/health` | aus | `Chat.java`, `chat.part.js`, `entry.part.js` |
+| Sprechen und Vorlesen | **Spracherkennung und Sprachausgabe von Android**. Ab Android 12 auf dem Handy selbst, wenn es das kann, sonst nach Zustimmung über seinen Sprachdienst | auf Knopfdruck | `Listen.java`, `Speak.java`, `voice.part.js` |
+| Neue Übungen von der KI | wie der Chat, Antwort als Block `uebung` mit JSON ([Format](OPENCLAW.md#neue-übungen)) | auf Knopfdruck | `teach.part.js` |
 | Trainingsvorschlag von der KI | wie der Chat, Antwort als Block `plan` mit JSON ([Format](OPENCLAW.md#7-trainingsvorschlag-vom-agenten)) | aus, bis der Chat verbunden ist | `ai.part.js`, `errandGo()` in `Chat.java` |
 | Fotos einordnen | wie der Chat, bis zu 6 Bilder als `image_url`. Ist die KI nicht erreichbar, wartet die Anfrage | auf Knopfdruck | `look.part.js`, `errandGo()` in `Chat.java` |
 | Trainingsbild an den Agenten | **OpenClaw**, dieselbe Schnittstelle, Bild als `image_url` | aus, bis der Chat verbunden ist | `keep.part.js`, `errandGo()` in `Chat.java` |

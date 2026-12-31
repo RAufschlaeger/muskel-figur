@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Robert Aufschläger
 // SPDX-License-Identifier: MIT
 // WHAT EACH MUSCLE DID: how many days it had to rest, and how many sets it got in the last 7 days. The longer it waited and the fewer sets it had, the more urgent it is. No fixed days, no end.
-const perSide = e => (SIDED.includes(e?.id) ? " je Seite" : "");
-const LIGHT = ["handgelenk", "seitheben", "face-pulls", "bizeps", "trizeps", "trizeps-ueberkopf", "butterfly", "reverse-butterfly"], HEAVY = ["kreuzheben", "rdl", "kniebeugen"];
+const sided = e => SIDED.includes(e?.id) || !!e?.sided, perSide = e => (sided(e) ? " je Seite" : "");
+const LIGHT = [...HAND, "seitheben", "face-pulls", "bizeps", "trizeps", "trizeps-ueberkopf", "butterfly", "reverse-butterfly"], HEAVY = ["kreuzheben", "rdl", "kniebeugen"];
 const WEIGHT = { adduktoren: 0.25, rueckenU: 0.5, bauchS: 0.6, bauchO: 0.7, bauchU: 0.6, bizeps: 0.95, trizeps: 0.95, schulterV: 0.7, waden: 0.6, schienbein: 0.35 }, SETS = 10; // sets a week for each muscle
 const ASKED = ["handgelenk", "schulterheben"]; // wrist and neck: only where the person chooses that muscle, never in the day's suggestion
 const planOf = () => S.plan || {}, tipsOn = () => !planOf().off;
 const savePlan = what => { read(); S.plan = { ...planOf(), ...what }; Phone.plan(JSON.stringify(S.plan)); };
 const midnight = ms => new Date(ms).setHours(0, 0, 0, 0), daysAgo = ms => Math.round((midnight(Date.now()) - midnight(ms)) / 86400000);
-const lifts = () => [...new Map(Object.values(catalog()).flat().map(e => [e.id, e])).values()].filter(e => e.m.length && !ASKED.includes(e.id) && !OLD.includes(e.id));
+const lifts = () => [...new Map(Object.values(catalog()).flat().map(e => [e.id, e])).values()].filter(e => e.m.length && !ASKED.includes(e.id) && !OLD.includes(e.id) && !HAND.includes(e.id));
 const byId = () => Object.fromEntries(Object.values(catalog()).flat().map(e => [e.id, e]));
 // How much each muscle had to do in a session: a set counts whole for the muscle that the exercise is for, and half for those that help.
 const loads = (x, by = byId()) => { const got = {}; for (const e of x.ex || []) (by[e.id]?.m || []).forEach((m, i) => { got[m] = (got[m] || 0) + e.sets.length * (i ? 0.5 : 1); }); return got; };
@@ -34,11 +34,18 @@ const waited = e => { const d = e.m.length && rested()[e.m[0]].days; return !e.m
 
 // TAKEN OVER: plan.today = {ids, at, head}. It holds for the day, or until a session that began after it is over.
 const taken = () => { const t = planOf().today; return t && tipsOn() && !S.log.some(x => x.start > t.head) && (S.start || daysAgo(t.at) === 0) ? t.ids.map(exercise).filter(Boolean) : null; };
+// Hand and forearm, and whatever is held for a time with a weight: longer or more often first, and only then one kg more.
+function lightTarget(e, old) {
+  const hold = e.k === "h", f = hold ? "s" : "r", [least, top, by] = hold ? [20, 60, 5] : [12, 20, 1], w0 = old ? Math.max(...old.sets.map(x => x.w || 0)) : guess(e)?.w ?? 0, low = old ? Math.min(...old.sets.filter(x => (x.w || 0) === w0).map(x => x[f])) : 0, rose = low >= top, w = rose ? w0 + 1 : w0, n = !old ? (hold ? 30 : 15) : rose ? least + (hold ? 10 : 0) : Math.max(least, Math.min(top, low + by));
+  if (e.id === "handgelenk" && !old) return { set: { r: 10, w: 0 }, text: "3 × 10 ohne Gewicht" };
+  return { set: { [f]: n, w }, text: `3 × ${n}${hold ? " s" : ""}${perSide(e)}${w ? ` mit ${num(w)} kg${old ? "" : ", geschätzt"}` : !hold ? " Wdh." : ""}`, why: rose ? "Die Zeit oder Wiederholungen sind geschafft, also ein Kilo mehr." : old ? (hold ? "Erst länger halten, dann erst mehr Gewicht." : "Erst mehr Wiederholungen, dann erst mehr Gewicht.") : "Nimm wenig Gewicht. Es soll sich leicht anfühlen und nirgends kribbeln." };
+}
 // What to aim for: first more reps at the same weight, from 8 to 12, and once all 3 sets reach 12, a little more weight.
 function target(e) {
   if (!tipsOn() || ui.past || e.k === "m") return null;
   const old = lastOf(e.id), still = tired(e.m?.[0]), step = LIGHT.includes(e.id) ? 1 : 2.5;
   if (e.k === "s") { const s = old ? Math.min(60, Math.min(...old.sets.map(x => x.s)) + 5) : 30; return { set: { s }, text: `3 × ${s} s${perSide(e)}` }; }
+  if (e.k === "h" || HAND.includes(e.id) && e.k === "w" && (!old || old.sets.some(x => x.w))) return lightTarget(e, old);
   if (!old && e.id === "handgelenk") return { set: { r: 10, w: 0 }, text: "3 × 10 ohne Gewicht" };
   const lift = old ? Math.max(...old.sets.map(x => x.w || 0)) : 0;
   if (e.k === "r" || (old && !lift)) { const r = old ? Math.min(15, Math.min(...old.sets.map(x => x.r)) + 1) : 10; const more = e.k === "w" && r >= 12 && guess(e)?.w; return { set: { r, ...(e.k === "w" ? { w: 0 } : {}) }, text: `3 × ${r}${perSide(e) || " Wdh."}`, ...(more ? { why: `Ohne Gewicht wird es leicht. Mit Gewicht etwa ${num(more)} kg, geschätzt.` } : {}) }; }

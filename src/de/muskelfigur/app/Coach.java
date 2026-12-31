@@ -75,7 +75,7 @@ final class Coach {
         if (rest > 0) Rest.start(c, rest); else Rest.stop(c); // both take the old notification with its button away
     }
 
-    private static final String[][] FIELDS = {{"w", "r", "w"}, {"r", "r"}, {"s", "s"}, {"m", "m"}};
+    private static final String[][] FIELDS = {{"w", "r", "w"}, {"r", "r"}, {"s", "s"}, {"h", "s", "w"}, {"m", "m"}};
 
     /** The numbers of the step with those of the watch, as far as they make sense. */
     static JSONObject cleaned(String kind, JSONObject set, JSONObject changed) throws JSONException {
@@ -97,7 +97,7 @@ final class Coach {
         for (int n = 0; n < steps.length(); n++) {
             JSONObject s = steps.getJSONObject(n);
             if (!s.getString("id").equals(id) || same(s.getJSONObject("set"), set)) continue;
-            s.put("set", set).put("text", words(s.getString("k"), set) + (s.optBoolean("each") ? " je Seite" : "")).remove("best");
+            s.put("set", set).put("text", words(s.getString("k"), set) + (s.optBoolean("each") ? Lang.t(" je Seite") : "")).remove("best");
         }
     }
 
@@ -108,14 +108,14 @@ final class Coach {
 
     /** As setText() of the page writes it. */
     static String words(String kind, JSONObject set) {
-        if (kind.equals("s")) return number(set, "s") + " s";
+        if (kind.equals("s") || kind.equals("h")) return number(set, "s") + " s" + (set.optDouble("w", 0) > 0 ? Lang.t(" mit ") + number(set, "w") + " kg" : "");
         if (kind.equals("m")) return number(set, "m") + " min";
-        return kind.equals("w") && set.optDouble("w", 0) > 0 ? number(set, "r") + " × " + number(set, "w") + " kg" : number(set, "r") + " Wdh.";
+        return kind.equals("w") && set.optDouble("w", 0) > 0 ? number(set, "r") + " × " + number(set, "w") + " kg" : number(set, "r") + Lang.t(" Wdh.");
     }
 
     private static String number(JSONObject set, String f) {
         double v = set.optDouble(f, 0);
-        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v).replace('.', ',');
+        return v == Math.rint(v) ? String.valueOf((long) v) : Lang.comma(String.valueOf(v));
     }
 
     static String withSet(String ex, JSONObject step) throws JSONException {

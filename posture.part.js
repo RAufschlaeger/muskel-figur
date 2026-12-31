@@ -38,9 +38,12 @@ function habits() {
   return out;
 }
 const kept = (id, day = H.day) => (Q.done[day] || []).includes(id);
-const savePosture = what => { readPosture(); Object.assign(Q, what); const from = shift(H.day, -60); Q.done = Object.fromEntries(Object.entries(Q.done).filter(([d, l]) => d >= from && l.length)); Q.lines = habits().map(h => `${h[3]}. ${h[4]}`); save("posture", Q); };
+const habitLines = () => habits().map(h => `${h[3]}. ${h[4]}`);
+const savePosture = what => { readPosture(); Object.assign(Q, what); const from = shift(H.day, -60); Q.done = Object.fromEntries(Object.entries(Q.done).filter(([d, l]) => d >= from && l.length)); Q.lines = habitLines(); save("posture", Q); };
 const postureCard = () => { const l = habits(), open = l.filter(h => !kept(h[0])); return `<button class="card" data-do="posture"><span class="grow"><b>Haltung im Alltag</b><div class="soft">${open.length ? `${esc(open[0][2])}: ${esc(open[0][3])}` : "Alle 3 heute geschafft"}</div></span><span class="soft">${l.length - open.length} von ${l.length}</span>${icon("next")}</button>`; };
+//<de
 const postureFacts = () => `HALTUNG, Schwerpunkte: ${Q.focus.map(f => FOCUS[f]).join(", ") || "keine"}. Gewohnheiten diese Woche: ${habits().map(h => `${h[2]}: ${h[3]}${kept(h[0]) ? " (heute gemacht)" : ""}`).join("; ")}.`;
+//de>
 const tickRow = (on, act, id, title, text, over) => `<button class="row" role="checkbox" aria-checked="${on}" data-do="${act}" data-id="${id}"><span class="check">${icon("check")}</span><span class="grow">${over ? `<span class="soft small">${over}</span><br>` : ""}<b>${title}</b><div class="soft">${text}</div></span></button>`;
 const posturePages = {
   posture() {

@@ -61,6 +61,12 @@ function wristView(p) {
   return `${pad([20, 111], [116, 111], 12)}${bone("var(--accent)", 20, [34, 96], w)}${bone("var(--muscle)", 16, w, hand)}${bone("var(--muscle)", 6, go(w, p.h - 25, 18), go(w, p.h - 50, 27))}${bell(hand, p.h + 90)}`;
 }
 
+// The same, with the dumbbell seen from its end. palm: 1 up, -1 down. The hand lies under or over it, the fingers close around it.
+function curlView(p, x) {
+  const w = [128, 96], m = x.palm, off = (d, up) => { const q = go(w, p.h, d); return go(q, p.h - 90, up * m); }, at = off(31, 4);
+  return `${pad([20, 111], [116, 111], 12)}${bone("var(--accent)", 20, [34, 96], w)}${ball(at, 17)}${bone("var(--muscle)", 13, w, off(28, -9))}${bone("var(--muscle)", 9, off(28, -9), off(45, -5))}${bone("var(--muscle)", 8, off(45, -5), off(43, 9))}${ball(at, 4, "var(--box)")}`;
+}
+
 // Things to hold and to lie on.
 const turned = (p, deg, half) => [go(p, deg, -half), go(p, deg, half)];
 const bell = (h, deg = 0) => { const [p, q] = turned(h, deg, 9); return rod(p, q, 4) + ball(p, 6) + ball(q, 6); };
@@ -81,6 +87,10 @@ const DRAW = {
   wadenheben: { view: sideView, hot: ["shin"], under: () => rod([166, 8], [166, 171], 4), frames: [{ ...STAND, a: 40, f: -22 }, { hip: [112, 77], t: -90, n: -90, foot: [112, 157], ft: 52, a: 40, f: -22 }] },
   zehenheben: { view: sideView, hot: ["shin"], under: () => rod([82, 0], [82, 171], 4), frames: [{ hip: [97, 91], t: -90, n: -90, foot: [118, 168], ft: 0, a: 88, f: 80 }, { hip: [97, 91], t: -90, n: -90, foot: [118, 168], ft: -38, a: 88, f: 80 }] },
   handgelenk: { view: wristView, hot: [], zoom: "10 30 170 120", frames: [{ h: 24 }, { h: -24 }] },
+  "wrist-curls": { view: curlView, palm: 1, hot: [], zoom: "10 20 180 135", frames: [{ h: 32 }, { h: -34 }] },
+  "reverse-wrist-curls": { view: curlView, palm: -1, hot: [], zoom: "10 20 180 135", frames: [{ h: 34 }, { h: -26 }] },
+  "griff-halten": { view: sideView, label: "Halten", hot: ["fore"], over: j => bell(j.hand, 0), frames: [{ hip: [118, 88], t: -90, n: -90, l: 88, s: 91, l2: 92, s2: 95, a: 88, f: 86, a2: 92, f2: 90 }] },
+  "farmer-walk": { view: sideView, hot: ["fore"], loop: true, under: j => bell(j.hand2, 0), over: j => bell(j.hand, 0), frames: [[66, 80, 108, 122], [84, 94, 78, 132], [108, 122, 66, 80], [78, 132, 84, 94]].map(([l, s, l2, s2], i) => ({ hip: [118, i % 2 ? 87 : 90], t: -88, n: -89, l, s, l2, s2, ft: s > 100 ? 40 : 0, ft2: s2 > 100 ? 40 : 0, a: 88, f: 88, a2: 91, f2: 90 })) },
   schulterheben: { view: frontView, hot: ["shoulder"], over: b => b.map(x => ball(x.h, 7)).join(""), frames: [{ a: 80, f: 86, up: 3 }, { a: 80, f: 86, up: -9 }] },
   butterfly: { view: topView, label: "Von oben", hot: ["chest"], under: () => pad([100, 150], [140, 150], 10), over: b => b.map(x => ball(x.h, 6)).join(""), frames: [{ hand: [204, 112] }, { hand: [128, 68] }] },
   "reverse-butterfly": { view: topView, label: "Von oben", hot: ["shoulder"], under: () => pad([104, 106], [136, 106], 10), over: b => b.map(x => ball(x.h, 6)).join(""), frames: [{ hand: [136, 66] }, { hand: [206, 122] }] },
@@ -127,6 +137,10 @@ const HOW = {
   wadenheben: ["Aufrecht stehen, Füße hüftbreit, die Unterarme oder Fingerspitzen leicht an der Wand.", "Langsam auf die Fußballen drücken, so hoch es geht.", "Oben kurz halten, dann langsam senken.", "Nicht wippen. Die Knie bleiben fast gestreckt."],
   zehenheben: ["Mit dem Rücken an die Wand lehnen, die Füße etwa einen Schritt davor.", "Die Zehen und den Vorfuß hochziehen, die Fersen bleiben am Boden.", "Oben kurz halten, dann langsam senken.", "Je weiter die Füße vorn stehen, desto schwerer wird es."],
   handgelenk: ["Hinsetzen, den Unterarm auf Oberschenkel oder Tisch legen, die Hand ragt über die Kante. Der Daumen zeigt nach oben.", "Die Hand langsam Richtung Daumen heben.", "Langsam senken. Fang ohne Gewicht an.", "Bei Kribbeln, Taubheit oder Schmerz sofort aufhören. Halten die Beschwerden an, lass sie ärztlich klären."],
+  "wrist-curls": ["Hinsetzen, den Unterarm auf Oberschenkel oder Bank legen. Die Hand ragt über die Kante, die Handfläche zeigt nach oben.", "Die Hantel langsam senken, bis du eine leichte Dehnung spürst.", "Nur aus dem Handgelenk nach oben beugen, kurz halten, langsam senken.", "Wenig Gewicht, dafür 15 bis 20 saubere Wiederholungen. Bei Kribbeln, Taubheit oder Schmerz sofort aufhören."],
+  "reverse-wrist-curls": ["Hinsetzen, den Unterarm auf Oberschenkel oder Bank legen. Die Hand ragt über die Kante, der Handrücken zeigt nach oben.", "Die Hand langsam sinken lassen.", "Den Handrücken nach oben heben, kurz halten, langsam senken.", "Hier reicht noch weniger Gewicht als bei Wrist Curls, oft 1 bis 2 kg. Bei Kribbeln, Taubheit oder Schmerz sofort aufhören."],
+  "griff-halten": ["Aufrecht stehen, in jeder Hand eine leichte Hantel. Die Arme hängen, die Handgelenke sind gerade.", "Den Griff etwa mit halber Kraft umschließen und die Zeit halten.", "Ruhig weiteratmen, dann die Hanteln ablegen und die Hände lockern.", "Nicht so fest drücken, wie es geht. Lässt der Griff nach oder kribbelt es, leg die Hanteln ab."],
+  "farmer-walk": ["Zwei leichte Hanteln mit geradem Rücken vom Boden oder von der Bank nehmen.", "Aufrecht mit kleinen, ruhigen Schritten gehen. Die Schultern bleiben hinten und unten, die Handgelenke gerade.", "Nach der Zeit stehen bleiben und die Hanteln kontrolliert ablegen.", "Wenig Gewicht. Nicht zur Seite kippen, ruhig atmen. Bei Kribbeln, Taubheit oder Schmerz in der Hand ablegen."],
   schulterheben: ["Aufrecht stehen, leichte Hanteln neben dem Körper, die Handflächen zeigen zueinander.", "Schultern gerade nach oben ziehen.", "Oben kurz halten, langsam senken.", "Nicht kreisen, den Kopf gerade halten. Bei Nackenschmerz lieber weglassen."],
   butterfly: ["Rücken und Kopf an das Polster, Griffe auf Brusthöhe.", "Arme mit leicht gebeugten Ellbogen vor der Brust zusammenführen.", "Langsam öffnen, bis du eine leichte Dehnung spürst.", "Schultern unten lassen, nicht zu weit nach hinten öffnen."],
   "reverse-butterfly": ["Brust an das Polster, Griffe auf Schulterhöhe.", "Arme mit leicht gebeugten Ellbogen nach außen führen.", "Schulterblätter zusammenziehen, dann langsam zurück.", "Nicht mit Schwung arbeiten, die Schultern nicht hochziehen."],

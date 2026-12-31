@@ -31,8 +31,8 @@ public final class TimerTile extends TileService {
         if (t == null) return;
         long start = Store.start(this);
         t.setState(start == 0 ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE);
-        t.setLabel("Training");
-        t.setSubtitle(start == 0 ? "Starten" : "Seit " + Notifier.clock(start));
+        t.setLabel(Lang.t("Training"));
+        t.setSubtitle(start == 0 ? Lang.t("Starten") : Lang.t("Seit ") + Notifier.clock(start));
         t.updateTile();
     }
 }

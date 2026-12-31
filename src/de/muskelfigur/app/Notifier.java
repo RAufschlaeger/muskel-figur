@@ -23,7 +23,7 @@ final class Notifier {
     private Notifier() {}
 
     static String clock(long ms) {
-        return new SimpleDateFormat("HH:mm", Locale.GERMANY).format(new Date(ms));
+        return new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(ms));
     }
 
     static void update(Context c) {
@@ -35,8 +35,8 @@ final class Notifier {
             return;
         }
         // Default importance without a sound: Samsung can hide "silent" ones from the lock screen.
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Training", NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Start und laufende Zeit am Sperrbildschirm");
+        NotificationChannel channel = new NotificationChannel(CHANNEL, Lang.t("Training"), NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription(Lang.t("Start und laufende Zeit am Sperrbildschirm"));
         channel.setSound(null, null);
         channel.enableVibration(false);
         channel.setShowBadge(false);
@@ -59,20 +59,20 @@ final class Notifier {
             long rest = Rest.until(c);
             b.setShowWhen(true).setUsesChronometer(true).setCategory(Notification.CATEGORY_STOPWATCH).addExtras(live);
             if (rest > System.currentTimeMillis()) { // no "done" during a break: a second tap would note a set that nobody did
-                b.setContentTitle("Pause").setContentText(step == null ? "Danach weiter mit dem nächsten Satz" : "Danach: " + step.optString("n") + ", " + step.optString("text"))
-                        .setWhen(rest).setChronometerCountDown(true).addAction(button(c, ActionReceiver.GO, "Weiter"));
+                b.setContentTitle(Lang.t("Pause")).setContentText(step == null ? Lang.t("Danach weiter mit dem nächsten Satz") : Lang.t("Danach: ") + step.optString("n") + ", " + step.optString("text"))
+                        .setWhen(rest).setChronometerCountDown(true).addAction(button(c, ActionReceiver.GO, Lang.t("Weiter")));
             } else if (step != null) {
-                b.setContentTitle(step.optString("n") + ", " + step.optString("text")).setContentText(step.optString("label") + ", Training seit " + clock(start)).setWhen(start).addAction(button(c, ActionReceiver.SET, "Satz fertig"));
+                b.setContentTitle(step.optString("n") + ", " + step.optString("text")).setContentText(step.optString("label") + Lang.t(", Training seit ") + clock(start)).setWhen(start).addAction(button(c, ActionReceiver.SET, Lang.t("Satz fertig")));
             } else {
-                b.setContentTitle("Training läuft").setContentText("Seit " + clock(start) + (n == 0 ? "" : n == 1 ? ", 1 Muskel" : ", " + n + " Muskeln")).setWhen(start);
+                b.setContentTitle(Lang.t("Training läuft")).setContentText(Lang.t("Seit ") + clock(start) + (n == 0 ? "" : n == 1 ? Lang.t(", 1 Muskel") : ", " + n + Lang.t(" Muskeln"))).setWhen(start);
             }
-            b.addAction(button(c, ActionReceiver.STOP, "Stopp"));
+            b.addAction(button(c, ActionReceiver.STOP, Lang.t("Stopp")));
         } else {
             boolean fresh = Store.prefs(c).getLong("fresh", 0) != 0;
-            b.setContentTitle(fresh ? "Training gespeichert: " + Store.prefs(c).getInt("last", 0) + " min" : "Bereit zum Training")
-                    .setContentText(fresh ? "Antippen und Muskeln nachtragen" : "Start läuft auch bei gesperrtem Handy")
+            b.setContentTitle(fresh ? Lang.t("Training gespeichert: ") + Store.prefs(c).getInt("last", 0) + " min" : Lang.t("Bereit zum Training"))
+                    .setContentText(fresh ? Lang.t("Antippen und Muskeln nachtragen") : Lang.t("Start läuft auch bei gesperrtem Handy"))
                     .setShowWhen(false)
-                    .addAction(button(c, ActionReceiver.START, "Start"));
+                    .addAction(button(c, ActionReceiver.START, Lang.t("Start")));
         }
         m.notify(ID, b.build());
     }

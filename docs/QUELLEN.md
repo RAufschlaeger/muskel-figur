@@ -2,13 +2,12 @@
 
 ## Präparate
 
-Stand: Dezember 2026. Die App gibt Fakten daraus in eigenen Worten wieder, für alle gleich. Sie vergleicht sie nicht mit dem, was jemand einnimmt.
+Stand: Dezember 2026. Die App erklärt in eigenen Worten, wann man etwas nimmt: zum Essen oder nüchtern, und mit welchem Abstand. Weitere Hinweise zeigt sie erst nach einem Tippen. Alles ist für alle gleich und wird nicht mit dem verglichen, was jemand einnimmt.
 
+- Verbraucherzentrale: [Nahrungsergänzungsmittel richtig verwenden](https://www.verbraucherzentrale.de/wissen/lebensmittel/nahrungsergaenzungsmittel/nahrungsergaenzungsmittel-richtig-verwenden-27747): am besten zu einer normalen Mahlzeit, Magnesium auf mehrere verteilt, nicht zusammen mit Medikamenten ohne Rat aus Praxis oder Apotheke
 - Bundesinstitut für Risikobewertung (BfR): Höchstmengen für [Magnesium](https://www.bfr.bund.de/cm/343/bfr-bewertet-empfohlene-tageshoechstmenge-fuer-die-aufnahme-von-magnesium-ueber-nahrungsergaenzungsmittel.pdf), [Vitamin D und K2](https://www.bfr.bund.de/cm/343/hochdosierte-nahrungsergaenzungsmittel-mit-vitamin-d-koennen-langfristig-die-gesundheit-beeintraechtigen.pdf) und [Vitamin B12](https://www.bfr.bund.de/cm/343/vitamin-b12-bei-pflanzenbasierter-ernaehrung-besonders-auf-eine-angemessene-versorgung-achten.pdf), [Omega-3 und Vorhofflimmern](https://www.bfr.bund.de/cm/343/praeparate-mit-omega-3-fettsaeuren-koennen-bei-herzpatienten-das-risiko-fuer-vorhofflimmern-erhoehen.pdf)
 - BfR: [Tabelle der Höchstmengen](https://www.bfr.bund.de/cm/343/hoechstmengenempfehlungen-des-bfr.pdf), je Tagesportion eines Präparats: Vitamin D 20 µg, K2 25 µg, B12 25 µg, Zink 6,5 mg, Selen 40 µg, Magnesium 250 mg, Eisen 6 mg, Calcium 500 mg, Vitamin C 250 mg. Für B1 gibt es keine
-- Bedarf am Tag nach DGE und ÖGE: [Verbraucherzentrale](https://www.verbraucherzentrale.de/node/39095), gesundheit.gv.at: [Mineralstoffe](https://www.gesundheit.gv.at/leben/ernaehrung/info/mineralstoffe-tagesbedarf.html), [Vitamine](https://www.gesundheit.gv.at/leben/ernaehrung/info/tagesbedarf-vitamine.html)
-- Omega-3: [BfR, Fragen und Antworten](https://www.bfr.bund.de/fragen-und-antworten/thema/omega-3-fettsaeuren-wichtig-aber-in-ma%C3%9Fen/), Richtwert 250 mg EPA + DHA: [EFSA](https://www.efsa.europa.eu/en/press/news/120727)
-- Protein: [Verbraucherzentrale](https://www.verbraucherzentrale.de/node/7513) und Positionspapier der DGE von 2020
+- Omega-3: [BfR, Fragen und Antworten](https://www.bfr.bund.de/fragen-und-antworten/thema/omega-3-fettsaeuren-wichtig-aber-in-ma%C3%9Fen/)
 - Verbraucherzentrale: [Kreatin](https://www.verbraucherzentrale.de/node/8089), [Selen](https://www.verbraucherzentrale.de/node/17732), [Zink](https://www.verbraucherzentrale.de/node/13390), [Eisen](https://www.verbraucherzentrale.de/wissen/lebensmittel/nahrungsergaenzungsmittel/eisen-qualitaet-nicht-quantitaet-ist-die-frage-8026), [Calcium](https://www.verbraucherzentrale.de/node/8048), [Vitamin C](https://www.verbraucherzentrale.de/node/1915), [Omega-3](https://www.verbraucherzentrale.de/omega-3)
 - apotheken.de: [Zink, Einnahme und Wechselwirkungen](https://apotheken.de/medikamente/wirkstoffe/13639-zink)
 

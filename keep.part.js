@@ -11,9 +11,11 @@ function keepPic() {
   if (!picTo()) return; const sent = picOf(); if (sent.busy || sent.key === String(x.start) && (!sent.error || Date.now() - Math.max(picTried, sent.at) < 15 * 60000)) return; picTried = Date.now();
   Phone.errandGo("pic", JSON.stringify({ model: C.model || "openclaw/default", user: "muskel-figur-stand-" + H.day, messages: [{ role: "user", content: [{ type: "text", text: picWords(x) }, { type: "image_url", image_url: { url: smallPic(x) } }] }] }), String(x.start));
 }
+//<de
 const picWords = x => `[Automatische Mitteilung aus meiner App Muskel Figur, ${H.day} ${clock(Date.now())}]
 Ich habe ein Krafttraining beendet: ${dateOf(x.start, true)}, ${clock(x.start)} bis ${clock(x.start + x.min * 60000)}, ${x.min} min.${x.sel.length ? `\nMuskeln: ${namesOf(x.sel)}.` : ""}${(x.ex || []).length ? `\n${x.ex.map(e => `- ${e.n}: ${setsText(e)}${e.note ? ` (${e.note})` : ""}`).join("\n")}` : ""}
 Das Bild zeigt dieselbe Zusammenfassung, je dunkler ein Muskel, desto mehr hatte er zu tun. Merke dir das Training. Antworte nur mit OK.${W.on && W.agent ? "\n" + CHEER_RULES : ""}`;
+//de>
 // Small enough to send: no side longer than 1280.
 function smallPic(x) { const big = picture(x), z = Math.min(1, 1280 / Math.max(big.width, big.height)), c = document.createElement("canvas"); c.width = Math.round(big.width * z); c.height = Math.round(big.height * z); c.getContext("2d").drawImage(big, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.88); }
 // What became of it, on the page of the session.

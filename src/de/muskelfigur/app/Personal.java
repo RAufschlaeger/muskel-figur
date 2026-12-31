@@ -24,20 +24,20 @@ final class Personal {
         try {
             a.startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), PICK);
         } catch (RuntimeException e) {
-            Toast.makeText(a, "Die Dateiauswahl lässt sich nicht öffnen.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, Lang.t("Die Dateiauswahl lässt sich nicht öffnen."), Toast.LENGTH_LONG).show();
         }
     }
 
     static void arrived(MainActivity a, Uri from) {
         if (from == null) return;
         new Thread(() -> {
-            String say = "Eigene Daten importiert";
+            String say = Lang.t("Eigene Daten importiert");
             try (InputStream in = a.getContentResolver().openInputStream(from)) {
                 JSONObject o = new JSONObject(Chat.read(in)); // 2 MB at most
                 if (!"muskel-figur".equals(o.optString("app"))) throw new JSONException("another file");
                 Store.put(a, "personal", o.toString());
             } catch (IOException | JSONException | RuntimeException e) {
-                say = "Das ist keine passende Datei.";
+                say = Lang.t("Das ist keine passende Datei.");
             }
             String text = say;
             a.runOnUiThread(() -> {

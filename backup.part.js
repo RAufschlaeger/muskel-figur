@@ -8,11 +8,11 @@ const backupCard = () => (lateBackup() ? `<button class="card alert" data-do="ba
 const FOR_BACKUP = () => `Bitte richte auf diesem Rechner die Backups meiner Handy-App "Muskel Figur" ein:
 1. ${A.repo ? `Lade die Erweiterung: git clone --depth 1 https://github.com/${A.repo} /tmp/muskel-figur. Sie liegt in /tmp/muskel-figur/openclaw-backup.` : "Ich gebe dir dazu die Datei muskel-figur-backup.zip. Entpacke sie in einen eigenen Ordner."}
 2. Lies index.js darin (unter 100 Zeilen) und sag mir kurz, was sie tut. Sie soll nur Dateien im Ordner muskel-figur-backup im OpenClaw-Verzeichnis lesen, schreiben und löschen, hinter der normalen Token-Prüfung.
-3. Warte auf mein OK. Installiere sie dann: openclaw plugins install <Ordner> --force --accept-capabilities
+3. Warte auf mein OK. Installiere sie dann: openclaw plugins install ORDNER --force --accept-capabilities
    Gibt es in der Konfiguration plugins.allow, ergänze dort "muskel-figur-backup".
 4. Starte das Gateway neu. GET /muskel-figur/backup muss ohne Token 401 liefern.
 Schreib das Gateway-Token nicht in diesen Chat.`;
-const kb = n => (n < 1e6 ? Math.max(1, Math.round(n / 1000)) + " KB" : (n / 1e6).toFixed(1).replace(".", ",") + " MB");
+const kb = n => (n < 1e6 ? Math.max(1, Math.round(n / 1000)) + " KB" : (n / 1e6).toFixed(1).replace(".", DOT) + " MB");
 const backupPages = {
   backup() {
     const claw = C.kind === "claw" && C.ready, pass = (text, hint) => `<label class="soft">${text}<input class="field" style="margin-top:6px" data-b="pass" type="password" autocomplete="off" maxlength="200" value="${esc(ui.backup.pass || "")}"></label><p class="soft small">${hint}</p>`, top = backTop("Backup");

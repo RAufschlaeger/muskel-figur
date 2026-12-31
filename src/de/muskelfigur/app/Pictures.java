@@ -43,7 +43,7 @@ final class Pictures {
             if (s == null) load(a, key, path);
             return s == null || s.isEmpty() ? "{\"wait\":true}" : new JSONObject().put("error", s).toString();
         } catch (IOException | JSONException e) {
-            return "{\"error\":\"Das Bild ließ sich nicht lesen.\"}";
+            return "{\"error\":\"" + Lang.t("Das Bild ließ sich nicht lesen.") + "\"}";
         }
     }
 
@@ -62,20 +62,20 @@ final class Pictures {
             try {
                 SharedPreferences p = Chat.prefs(c);
                 String url = Link.picture(p.getString("url", ""), p.getString("model", ""), path);
-                if (url == null || !"claw".equals(p.getString("kind", ""))) throw new IOException("Dieses Bild kann die App nicht laden.");
+                if (url == null || !"claw".equals(p.getString("kind", ""))) throw new IOException(Lang.t("Dieses Bild kann die App nicht laden."));
                 byte[] b = Chat.file(c, url);
                 boolean text = path.toLowerCase().matches(".*\\.(svg|html?)");
                 if (!text) b = small(b);
                 dir(c).mkdirs();
                 File part = new File(dir(c), key + ".part");
                 try (FileOutputStream o = new FileOutputStream(part)) { o.write(b); }
-                if (!part.renameTo(new File(dir(c), key + (text ? ".txt" : ".img")))) throw new IOException("Kein Platz für das Bild.");
+                if (!part.renameTo(new File(dir(c), key + (text ? ".txt" : ".img")))) throw new IOException(Lang.t("Kein Platz für das Bild."));
             } catch (java.net.UnknownHostException | java.net.ConnectException | java.net.SocketTimeoutException e) {
-                error = "Bild nicht geladen: Dein Agent ist gerade nicht erreichbar.";
+                error = Lang.t("Bild nicht geladen: Dein Agent ist gerade nicht erreichbar.");
             } catch (IOException e) {
-                error = e.getMessage() == null ? "Das Bild ließ sich nicht laden." : e.getMessage();
+                error = e.getMessage() == null ? Lang.t("Das Bild ließ sich nicht laden.") : e.getMessage();
             } catch (Exception | OutOfMemoryError e) {
-                error = "Das Bild ließ sich nicht laden.";
+                error = Lang.t("Das Bild ließ sich nicht laden.");
             }
             if (error.isEmpty()) STATE.remove(key); else STATE.put(key, error);
             a.runOnUiThread(a::refresh);
@@ -88,12 +88,12 @@ final class Pictures {
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(b, 0, b.length, o);
         int longest = Math.max(o.outWidth, o.outHeight);
-        if (longest <= 0) throw new IOException("Die Datei ist kein Bild, das die App lesen kann.");
+        if (longest <= 0) throw new IOException(Lang.t("Die Datei ist kein Bild, das die App lesen kann."));
         if (longest <= 1600) return b;
         o.inJustDecodeBounds = false;
         o.inSampleSize = Integer.highestOneBit(longest / 1600);
         Bitmap m = BitmapFactory.decodeByteArray(b, 0, b.length, o);
-        if (m == null) throw new IOException("Die Datei ist kein Bild, das die App lesen kann.");
+        if (m == null) throw new IOException(Lang.t("Die Datei ist kein Bild, das die App lesen kann."));
         double z = Math.min(1, 1600.0 / Math.max(m.getWidth(), m.getHeight()));
         m = Bitmap.createScaledBitmap(m, Math.max(1, (int) (m.getWidth() * z)), Math.max(1, (int) (m.getHeight() * z)), true);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

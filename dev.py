@@ -28,14 +28,15 @@ def preview():
     first = dict(chat={}, start=0, fresh=0, picks=[], log=[], ready=True, asked=True, allowed=True, tile=True, meds=None, medlog=[], weights=[], names=False, ex=[], own=[], goal=None, plan=None)
     class Page(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path.split("?")[0] != "/": return self.send_error(404)
-            run(sys.executable, "make.py", "--page", "build/vorschau.html")
+            path, _, ask = self.path.partition("?")
+            if path != "/": return self.send_error(404)
+            run(sys.executable, "make.py", "--page", "build/vorschau.html", *(["en"] if ask == "en" else []))
             a, _, b = text("test/phone.js").rpartition("%s")
             page = text("build/vorschau.html").replace("<head>", f"<head><script>{text('test/personal.js')}\n{a}{json.dumps(first)}{b}</script>", 1).encode()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(page))); self.end_headers(); self.wfile.write(page)
         def log_message(self, *a): pass
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 8000), Page)
-    print("Vorschau: http://127.0.0.1:8000 (Ende mit Strg+C). Handygröße: im Browser F12, dann das Gerätesymbol."); webbrowser.open("http://127.0.0.1:8000")
+    print("Vorschau: http://127.0.0.1:8000 (Ende mit Strg+C). Handygröße: im Browser F12, dann das Gerätesymbol. Auf Englisch: http://127.0.0.1:8000/?en"); webbrowser.open("http://127.0.0.1:8000")
     try: server.serve_forever()
     except KeyboardInterrupt: pass
 
@@ -72,7 +73,7 @@ def version(v, what):
     num = lambda x: ([int(n) for n in x.split(".")] + [0, 0])[:3]
     if num(v) < num(now()): sys.exit(f"Die Version darf nicht niedriger sein als {now()}.")
     if out("git", "tag", "-l", "v" + v): sys.exit(f"Version {v} gibt es schon.")
-    check(); run(sys.executable, "make.py", "--page", "build/vorschau.html")
+    check(); run(sys.executable, "make.py", "--page", "build/vorschau.html"); run(sys.executable, "make.py", "--page", "build/vorschau-en.html", "en"); run(sys.executable, "lang.py")
     code = lambda t: int(re.search(r'android:versionCode="(\d+)"', t)[1])
     tags = [t for t in out("git", "tag", "-l", "v*").split() if re.fullmatch(r"v\d+(\.\d+){1,2}", t)]; last = max(tags, key=lambda t: num(t[1:]), default="")
     if last and num(v) < num(last[1:]): sys.exit(f"Veröffentlicht ist schon {last[1:]}. Nimm eine höhere Nummer.")

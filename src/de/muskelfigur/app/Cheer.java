@@ -27,7 +27,7 @@ public final class Cheer extends BroadcastReceiver {
     private static final String RING = "de.muskelfigur.app.GOAL";
     private static final int WIN = 6, GOAL = 7;
     // The same words as in win.part.js: weight and food are nothing to cheer.
-    private static final Pattern NOT = Pattern.compile("(abgenommen|abnehm|abnahme|zunehm|kilo weniger|kalori|schlank|diät|fasten|figur|tablette|medikament|dosis|https?:|www\\.)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern NOT = Pattern.compile("(abgenommen|abnehm|abnahme|zunehm|kilo weniger|kalori|schlank|diät|fasten|figur|tablette|medikament|dosis|lost weight|lose weight|weight loss|gain weight|calorie|slim|\\bdiet|fasting|tablet|medication|\\bdose|https?:|www\\.)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     @Override
     public void onReceive(Context c, Intent i) {
@@ -60,8 +60,8 @@ public final class Cheer extends BroadcastReceiver {
         if (text.isEmpty() || Rest.shown) return; // in front, the page celebrates it at the end of the training
         try {
             add(c, new JSONObject().put("id", "best-" + step.getString("id") + "-" + start));
-            Peer.say(c, "Neuer Bestwert: " + text);
-            show(c, "Neuer Bestwert", step.getString("n") + ": " + text, true);
+            Peer.say(c, Lang.t("Neuer Bestwert: ") + text);
+            show(c, Lang.t("Neuer Bestwert"), step.getString("n") + ": " + text, true);
         } catch (JSONException e) { /* then without */ }
     }
 
@@ -83,7 +83,7 @@ public final class Cheer extends BroadcastReceiver {
             if (nudge) win.put("art", "anstoss");
             add(c, win);
             p.edit().putString("agentday", today).commit();
-            if (!Rest.shown && day()) show(c, title, text.isEmpty() ? "Von deinem Agenten" : text + " Von deinem Agenten.", !nudge);
+            if (!Rest.shown && day()) show(c, title, text.isEmpty() ? Lang.t("Von deinem Agenten") : text + Lang.t(" Von deinem Agenten."), !nudge);
         } catch (JSONException e) { /* no readable block */ }
     }
 
@@ -104,7 +104,7 @@ public final class Cheer extends BroadcastReceiver {
 
     private static void show(Context c, String title, String text, boolean win) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        NotificationChannel n = new NotificationChannel(win ? "cheer" : "goal", win ? "Erfolge" : "Anstöße", win ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel n = new NotificationChannel(win ? "cheer" : "goal", win ? Lang.t("Erfolge") : Lang.t("Anstöße"), win ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
         m.createNotificationChannel(n);
         int id = win ? WIN : GOAL;
         PendingIntent page = PendingIntent.getActivity(c, id, new Intent(c, MainActivity.class).putExtra("tab", "wins").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

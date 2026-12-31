@@ -7,6 +7,7 @@ const most = (l, f) => l.reduce((m, x) => Math.max(m, f(x)), 0), sum = (l, f) =>
 const MEASURES = {
   w: [["w", "Schwerster Satz", "kg", l => most(l, s => s.w || 0)], ["e", "Geschätztes Maximum", "kg", l => half(most(l, oneMax))], ["v", "Bewegt", "kg", l => Math.round(sum(l, s => (s.r || 0) * (s.w || 0)))]],
   r: [["r", "Meiste Wiederholungen", "Wdh.", l => most(l, s => s.r || 0)], ["t", "Zusammen", "Wdh.", l => sum(l, s => s.r || 0)]],
+  h: [["s", "Längster Satz", "s", l => most(l, s => s.s || 0)], ["w", "Schwerster Satz", "kg", l => most(l, s => s.w || 0)]],
   s: [["s", "Längster Satz", "s", l => most(l, s => s.s || 0)], ["t", "Zusammen", "s", l => sum(l, s => s.s || 0)]],
   m: [["t", "Dauer", "min", l => sum(l, s => s.m || 0)]],
 };
@@ -14,7 +15,7 @@ const MEASURES = {
 const pastOf = id => [...(S.start && !ui.past ? [{ start: S.start, ex: S.ex }] : []), ...S.log].map(x => ({ at: x.start, sets: (x.ex || []).find(e => e.id === id)?.sets || [] })).filter(x => x.sets.length).reverse();
 // A lift done with no weight so far is measured by its repetitions.
 const kindOfLift = (k, past) => (k === "w" && !past.some(x => x.sets.some(s => s.w)) ? "r" : k);
-const inUnit = (v, unit) => `${v >= 1000 ? Math.round(v).toLocaleString("de-DE") : num(Math.round(v * 100) / 100)} ${unit}`;
+const inUnit = (v, unit) => `${v >= 1000 ? Math.round(v).toLocaleString(LOC) : num(Math.round(v * 100) / 100)} ${unit}`;
 
 // Whether a set is better than all before it. The first time with an exercise is no record.
 function beats(k, one, before) {
@@ -22,6 +23,7 @@ function beats(k, one, before) {
   if (k === "w" && one.w) { const top = most(before, s => s.w || 0), same = most(before.filter(s => s.w === one.w), s => s.r || 0); return top && one.w > top ? `Neuer Bestwert: ${setText(one)}` : same && one.r > same ? `So oft wie nie mit ${num(one.w)} kg: ${num(one.r)} Wdh.` : ""; }
   if (k === "w" && before.some(s => s.w)) return "";
   if (k === "w" || k === "r") return one.r > most(before, s => s.r || 0) ? `Neuer Bestwert: ${num(one.r)} Wdh.` : "";
+  if (k === "h") { const top = most(before, s => s.w || 0), same = before.filter(s => (s.w || 0) === (one.w || 0)); return (one.w || 0) > top || same.length && one.s > most(same, s => s.s || 0) ? `Neuer Bestwert: ${setText(one)}` : ""; }
   return k === "s" && one.s > most(before, s => s.s || 0) ? `Neuer Bestwert: ${num(one.s)} s` : "";
 }
 const newBest = (e, one) => (S.log.some(x => (x.ex || []).some(y => y.id === e.id && y.sets.length)) ? beats(e.k, one, pastOf(e.id).flatMap(x => x.sets)) : "");
@@ -37,7 +39,7 @@ function bestsIn(from, to) {
 }
 
 function lineChart(all, unit, label) {
-  const v = all.map(p => p.v), lo = Math.min(...v), hi = Math.max(...v), X = i => (all.length === 1 ? 140 : 8 + i * 264 / (all.length - 1)), Y = n => (hi === lo ? 40 : 68 - (n - lo) / (hi - lo) * 56), say = n => `<text x="318" y="${(Y(n) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--soft)">${n >= 1000 ? Math.round(n).toLocaleString("de-DE") : num(n)}</text>`;
+  const v = all.map(p => p.v), lo = Math.min(...v), hi = Math.max(...v), X = i => (all.length === 1 ? 140 : 8 + i * 264 / (all.length - 1)), Y = n => (hi === lo ? 40 : 68 - (n - lo) / (hi - lo) * 56), say = n => `<text x="318" y="${(Y(n) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--soft)">${n >= 1000 ? Math.round(n).toLocaleString(LOC) : num(n)}</text>`;
   return `<svg viewBox="0 0 320 80" style="display:block;width:100%;margin:10px 0 4px" role="img" aria-label="${label}, von ${inUnit(all[0].v, unit)} auf ${inUnit(all.at(-1).v, unit)}"><path d="M${all.map((p, i) => X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join("L")}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${all.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === all.length - 1 ? 5 : 3}" fill="var(--accent)"/>`).join("")}${say(hi)}${hi > lo ? say(lo) : ""}</svg>
     <div class="top soft small" style="padding-right:12%"><span class="grow">${dateOf(all[0].at)}</span>${all.length > 1 ? dateOf(all.at(-1).at) : ""}</div>`;
 }

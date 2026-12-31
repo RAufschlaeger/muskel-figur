@@ -4,7 +4,7 @@
 
 python3 make.py                        needs ANDROID_HOME (platform 34, build-tools), a JDK from 17 on and the Python package cryptography
 python3 make.py --key                  only makes signing-key.pem, if there is none
-python3 make.py --page OUT             only puts the page together, for the tests and the preview
+python3 make.py --page OUT [en]        only puts the page together, for the tests and the preview
 
 GITHUB_REPOSITORY or the file repo.txt ("owner/name") says where the app looks for updates."""
 import base64, hashlib, os, re, shutil, struct, subprocess as sp, sys, zipfile, zlib
@@ -13,13 +13,18 @@ from cryptography.hazmat.primitives import hashes, serialization as ser
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.x509.oid import NameOID
 import datetime
+import lang
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-PARTS = ["defaults", "data", "exercises", "anim", "plan", "day", "ai", "keep", "load", "health", "tips", "chat", "picture", "fit", "photo", "look", "posture", "about", "backup", "rest", "coach", "best", "week", "camera", "entry", "win", "watch"]
+PARTS = ["defaults", "data", "exercises", "anim", "plan", "day", "ai", "keep", "load", "health", "tips", "chat", "picture", "fit", "photo", "look", "posture", "about", "backup", "rest", "coach", "best", "week", "camera", "entry", "teach", "voice", "win", "watch"]
 text = lambda f: open(f, encoding="utf-8").read()
-def page(to):
-    data = "".join(text(p + ".part.js") for p in PARTS)
-    os.makedirs(os.path.dirname(to) or ".", exist_ok=True); open(to, "w", encoding="utf-8").write(text("page.html").replace("/*DATA*/", data)); return data
-if sys.argv[1:2] == ["--page"]: page(sys.argv[2]); sys.exit()
+def page(to, english=False):
+    """All parts in one file. The English one is made from the same parts with lang/en.json (lang.py)."""
+    en = lang.English()
+    def said(name, code): en.part = name; return lang.javascript(code, en.say) if english else code
+    head, code = text("page.html").split("<script>", 1); code, tail = code.rsplit("</script>", 1)
+    code = said("page", code).replace("/*DATA*/", f"const EN = {str(english).lower()};\n" + "".join(said(p, text(p + ".part.js")) for p in PARTS)); en.done()
+    os.makedirs(os.path.dirname(to) or ".", exist_ok=True); open(to, "w", encoding="utf-8").write((head.replace('lang="de"', 'lang="en"') if english else head) + "<script>" + code + "</script>" + tail); return code
+if sys.argv[1:2] == ["--page"]: page(sys.argv[2], sys.argv[3:4] == ["en"]); sys.exit()
 
 def signing_key():
     if os.environ.get("SIGNING_KEY"): open("signing-key.pem", "wb").write(base64.b64decode(os.environ["SIGNING_KEY"]))
@@ -46,7 +51,7 @@ shutil.rmtree("build", ignore_errors=True); os.makedirs("build/gen/de/muskelfigu
 repo = (os.environ.get("GITHUB_REPOSITORY") or (text("repo.txt") if os.path.exists("repo.txt") else "")).strip()
 if repo and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo): sys.exit("repo.txt braucht die Form name/repository.")
 open("build/gen/de/muskelfigur/app/Repo.java", "w").write(f'package de.muskelfigur.app;\nfinal class Repo {{ static final String NAME = "{repo}"; }}\n')
-data = page("assets/index.html")
+data = page("assets/index.html"); page("assets/index-en.html", True)
 # the icon, from the same shapes
 half = re.search(r'HALF = "([^"]+)"', data)[1]; front = data[data.index("front: {"):data.index("back: {")]
 front = front.replace("[ARM]", "[" + re.search(r'ARM = ("[^"]+")', data)[1] + "]").replace("[FOREARM]", "[" + re.search(r'FOREARM = ("[^"]+")', data)[1] + "]")
@@ -72,9 +77,15 @@ pem = open("signing-key.pem", "rb").read(); key = ser.load_pem_private_key(pem, 
 code, name = re.search(r'versionCode="(\d+)" android:versionName="([\d.]+)"', text("AndroidManifest.xml")).groups()
 java = lambda *dirs: [os.path.join(d, f) for r in dirs for d, _, fs in os.walk(r) for f in fs if f.endswith(".java")]
 
+def words(b, sources):
+    """Words.java: the English of all that these sources pass to Lang.t."""
+    en = lang.English(); en.part = "java"; all = sorted({w for f in sources for w in lang.JAVA.findall(text(f))}); put = "".join(f'        EN.put("{w}", "{en.java(w)}");\n' for w in all); en.done()
+    d = b + "/gen/de/muskelfigur/app"; os.makedirs(d, exist_ok=True); open(d + "/Words.java", "w", encoding="utf-8").write(f"package de.muskelfigur.app;\n/** Made by make.py from lang/en.json. */\nfinal class Words {{\n    static final java.util.HashMap<String, String> EN = new java.util.HashMap<>();\n    static {{\n{put}    }}\n}}\n")
+
 def apk(out, manifest, least, sources, *more):
     b = "build/" + out[:-4]; os.makedirs(b + "/classes"); os.makedirs(b + "/gen")
     run(AAPT, "link", "-I", JAR, "--manifest", manifest, *more, "--java", b + "/gen", "--min-sdk-version", least, "--target-sdk-version", "34", "--version-code", code, "--version-name", name, "-o", b + "/base.apk", "build/res.zip")
+    words(b, sources)
     run(*javac, "-bootclasspath", JAR + os.pathsep + "build/stubs", "-d", b + "/classes", *sources, *java(b + "/gen"))
     cls = [os.path.join(d, f) for d, _, fs in os.walk(b + "/classes") for f in fs]
     # This d8 fails on parameters without a name, which a newer javac writes: hide that attribute, it is only for debuggers.

@@ -4,13 +4,12 @@ package de.muskelfigur.app;
 
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
-import java.util.Locale;
 
-/** The voice of the phone, for the camera page: whoever stands two metres away cannot read the screen. Without a German voice it stays silent. */
+/** The voice of the phone, for the camera page, where whoever stands two metres away cannot read the screen, and for answers to spoken questions. Without a voice for the language it stays silent. */
 final class Speak {
     private static TextToSpeech voice;
     private static boolean ready;
-    private static String waiting;
+    private static String waiting, speaks = "";
 
     private Speak() {}
 
@@ -25,17 +24,23 @@ final class Speak {
             waiting = text;
             voice = new TextToSpeech(c.getApplicationContext(), status -> began(status));
         } else if (ready) {
-            voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pose");
+            if (speaks.equals(Lang.code()) || tune()) voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pose");
         } else {
             waiting = text;
         }
     }
 
     private static synchronized void began(int status) {
-        if (status != TextToSpeech.SUCCESS || voice == null || voice.setLanguage(Locale.GERMANY) < TextToSpeech.LANG_AVAILABLE) return;
+        if (status != TextToSpeech.SUCCESS || voice == null || !tune()) return;
         ready = true;
         if (waiting != null) voice.speak(waiting, TextToSpeech.QUEUE_FLUSH, null, "pose");
         waiting = null;
+    }
+
+    private static boolean tune() {
+        boolean can = voice.setLanguage(Lang.voice()) >= TextToSpeech.LANG_AVAILABLE;
+        speaks = can ? Lang.code() : "";
+        return can;
     }
 
     static synchronized void close() {

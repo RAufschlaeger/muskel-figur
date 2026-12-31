@@ -77,7 +77,7 @@ nav button[aria-current=page] { color: var(--accent); font-weight: 700; }
 #talk .card { margin-bottom: 12px; } #talk > p { margin-bottom: 12px; }
 .write { display: flex; gap: 8px; align-items: flex-end; padding: 8px 16px; flex: none; }
 .write textarea { flex: 1; min-width: 0; resize: none; min-height: 48px; max-height: 140px; border: 0; border-radius: 24px; padding: 13px 16px; background: var(--box); color: var(--ink); font: inherit; font-size: 16px; field-sizing: content; }
-.write textarea::placeholder { color: var(--soft); } .write textarea:focus { outline: 2px solid var(--accent); } .write .disc { background: var(--accent); color: var(--onAccent); } button:disabled { opacity: .5; }
+.write textarea::placeholder { color: var(--soft); } .write textarea:focus { outline: 2px solid var(--accent); } .write .hears { animation: hears 1.2s ease-in-out infinite; } @keyframes hears { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent); } } @media (prefers-reduced-motion: reduce) { .write .hears { animation: none; } } #voice > * { margin: 0 16px 8px; width: auto; } .write .disc { background: var(--accent); color: var(--onAccent); } button:disabled { opacity: .5; }
 .thumb { width: 48px; height: 62px; flex: none; } .mini { display: flex; gap: 4px; flex: none; } .mini svg { height: 62px; width: 19px; }
 .body2 { display: flex; justify-content: center; gap: 36px; height: 330px; margin: 10px 0 6px; } .body2 svg { height: 100%; }
 .key { display: flex; align-items: center; justify-content: center; gap: 6px; padding-bottom: 10px; } .key i { width: 12px; height: 12px; border-radius: 50%; } .key i + i, .key i:not(:first-child) { margin-left: 12px; }
@@ -175,6 +175,7 @@ const ICONS = {
   up: '<path d="M4 17L10 11L13.500 14.500L20 7M14.500 7H20V12.500" stroke-width="2.400"/>',
   down: '<path d="M4 7L10 13L13.500 9.500L20 17M14.500 17H20V11.500" stroke-width="2.400"/>',
   flat: '<path d="M4 12H19M15 8L19 12L15 16" stroke-width="2.400"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/>', speaker: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
   star: '<path d="M12 3.200l2.700 5.600 6.100.800-4.500 4.300 1.200 6.100L12 17l-5.500 3 1.200-6.100-4.500-4.300 6.100-.800z"/>',
   heart: '<path d="M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z"/><path d="M7 12h3l1.500-3 2 5 1-2H17"/>',
   body: '<circle cx="12" cy="5" r="2.500"/><path d="M5 10h14M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>', history: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>',
@@ -182,17 +183,19 @@ const ICONS = {
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], two = n => String(n).padStart(2, "0");
-const dateOf = (ms, year) => { const d = new Date(ms); return `${DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${year ? d.getFullYear() : ""}`; };
+const dateOf = (ms, year) => { const d = new Date(ms); if (EN) return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${year ? " " + d.getFullYear() : ""}`; return `${DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${year ? d.getFullYear() : ""}`; };
 const clock = ms => { const d = new Date(ms); return two(d.getHours()) + ":" + two(d.getMinutes()); };
-const muscles = n => n + (n === 1 ? " Muskel" : " Muskeln");
+const muscles = n => (n === 1 ? "1 Muskel" : `${n} Muskeln`), workouts = n => (n === 1 ? "1 Training" : `${n} Trainings`);
 const running = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600); return (h ? h + ":" : "") + two(Math.floor(s / 60) % 60) + ":" + two(s % 60); };
 const namesOf = ids => ALL.filter(id => ids.includes(id)).map(id => NAMES[id]).join(", ");
-const short = ids => { const g = groupsOf(ids); return !g.length ? "Ohne Muskeln" : g.length === 6 ? "Ganzkörper" : g.join(", "); };
+const short = ids => { const g = groupsOf(ids); return !g.length ? "Ohne Muskeln" : g.length === 6 ? "Ganzkörper" : g.map(shown).join(", "); };
 
-let showing = null, S, ui = { logview: "log", week: 0, lines: true, pkind: "alle", tab: "train", open: null, edit: null, setup: false, side: "front", part: "Upper", gone: null, ex: null, past: null, skip: [], group: "Alle", medday: null, medplan: false, medform: null, kg: null, wday: null, wspan: 90, fit: "values", fspan: 30, kind: "Alle", many: 30, wall: false, own: null, draft: null, how: false }, goneTimer;
-const read = () => { S = JSON.parse(Phone.state()); };
+let showing = null, S, ui = { logview: "log", week: 0, lines: true, pkind: "alle", tab: "train", open: null, edit: null, setup: false, side: "front", part: "Upper", gone: null, ex: null, past: null, skip: [], group: EVERY, medday: null, medplan: false, medform: null, kg: null, wday: null, wspan: 90, fit: "values", fspan: 30, kind: EVERY, many: 30, wall: false, own: null, draft: null, how: false }, goneTimer;
+// The names of exercises stand in the log as they were at the time, or in the other language: shown is the one of today.
+const CALLED = Object.fromEntries(Object.values(CATALOG).flat().map(([id, n]) => [id, n]));
+const read = () => { S = JSON.parse(Phone.state()); for (const x of [S, ...S.log]) for (const e of x.ex || []) e.n = CALLED[e.id] || e.n; };
 // A set counts where its numbers are there: an older version could save one without.
-const FIELDS = { w: ["r", "w"], r: ["r"], s: ["s"], m: ["m"] }, wholeSet = (k, x) => x[FIELDS[k]?.[0] || "r"] > 0;
+const FIELDS = { w: ["r", "w"], r: ["r"], s: ["s"], h: ["s", "w"], m: ["m"] }, wholeSet = (k, x) => x[FIELDS[k]?.[0] || "r"] > 0;
 const session = id => S.log.find(x => x.start === id);
 const change = (id, what) => { read(); S.log = S.log.map(x => (x.start === id ? { ...x, ...what } : x)); Phone.log(JSON.stringify(S.log)); };
 const chosen = () => (ui.edit ? session(ui.edit).sel : S.picks);
@@ -204,11 +207,11 @@ const catalog = () => { if (KNOWN.has(S.own)) return KNOWN.get(S.own); const all
 const exercise = id => Object.values(catalog()).flat().find(x => x.id === id);
 const doing = () => (ui.past ? session(ui.past).ex || [] : S.ex);
 const setDoing = list => { if (ui.past) change(ui.past, { ex: list }); else { S.ex = list; Phone.ex(JSON.stringify(list)); } };
-const num = n => (n == null || Number.isNaN(n) ? "?" : String(n).replace(".", ","));
+const num = n => (n == null || Number.isNaN(n) ? "?" : String(n).replace(".", DOT));
 const UNIT = { r: ["Wiederholungen", 1], w: ["kg", 2.5], s: ["Sekunden", 5], m: ["Minuten", 1] };
-const setText = x => (x.m != null ? num(x.m) + " min" : x.s != null ? num(x.s) + " s" : x.w ? `${num(x.r)} × ${num(x.w)} kg` : x.r == null ? "ohne Zahlen" : num(x.r) + " Wdh.");
+const setText = x => (x.m != null ? num(x.m) + " min" : x.s != null ? num(x.s) + " s" + (x.w ? ` mit ${num(x.w)} kg` : "") : x.w ? `${num(x.r)} × ${num(x.w)} kg` : x.r == null ? "ohne Zahlen" : num(x.r) + " Wdh.");
 const setsText = e => e.sets.map(setText).join(", ");
-const count = (n, one, many) => n + " " + (n === 1 ? one : many), exercises = n => count(n, "Übung", "Übungen");
+const count = (n, one, many) => n + " " + (n === 1 ? one : many), exercises = n => (n === 1 ? "1 Übung" : `${n} Übungen`);
 const lastOf = id => { for (const x of S.log) if (x.start !== ui.past && (!ui.past || x.start < ui.past)) { const e = (x.ex || []).find(e => e.id === id), sets = e && e.sets.filter(s => wholeSet(exercise(id)?.k || e.k, s)); if (sets?.length) return { at: x.start, ...e, sets }; } return null; };
 const summary = x => { const n = (x.ex || []).length; return !n ? short(x.sel) : x.sel.length ? short(x.sel) + ", " + exercises(n) : x.ex.map(e => e.n).join(", "); };
 const nextSet = e => { const now = doing().find(x => x.id === e.id), old = lastOf(e.id), from = now && now.sets.at(-1) || target(e)?.set || old && old.sets[0] || {}, base = { r: 10, w: 0, s: 30, m: 20 }; return Object.fromEntries(FIELDS[e.k].map(f => [f, from[f] ?? base[f]])); };
@@ -272,7 +275,7 @@ function plan(want = goal(), skip = ui.skip) {
   for (let round = 1; ;) { // first reach each muscle once, then a second time, up to 6 in all; then also an exercise of its own for a muscle that only helped so far
     let best = null, most = 0;
     for (const e of pool) {
-      if (out.includes(e) || round > 1 && (same(e) >= (ui.only ? 3 : 2) || HEAVY.includes(e.id) && out.some(x => HEAVY.includes(x.id)))) continue;
+      if (out.includes(e) || round > 1 && (same(e) >= (ui.only ? 3 : 2) || HEAVY.includes(e.id) && out.some(x => HEAVY.includes(x.id))) || HAND.includes(e.id) && out.filter(x => HAND.includes(x.id)).length >= HAND_MOST) continue;
       const hit = e.m.filter(m => need[m] > 0); if (!hit.length) continue;
       const old = lastOf(e.id), score = hit.reduce((t, m) => t + (m === e.m[0] ? 3 : 2), 0) + (round > 1 && !same(e) && e.m[0] in need ? 1.5 : 0) - e.m.filter(m => !(m in need)).length * 0.5 - (old && Date.now() - old.at < 3 * 86400000 ? 0.6 : 0) - (LATER[e.id] || 0) - (skip.slice(-24).includes(e.id) ? 1.6 : 0);
       if (score > most) { most = score; best = e; }
@@ -341,39 +344,24 @@ const pages = {
       <button class="main" data-do="${S.start ? "end" : "begin"}">${icon(S.start ? "stop" : "play")}${S.start ? "Stopp" : "Start"}</button></div>${tabs()}`;
   },
   ex() {
-    const all = catalog(), past = ui.past && session(ui.past), now = doing(), groups = ui.group === "Alle" ? Object.keys(all) : [ui.group];
+    const all = catalog(), past = ui.past && session(ui.past), now = doing(), groups = ui.group === EVERY ? Object.keys(all) : [ui.group];
     const line = (e, text, fit = []) => `<button class="row ${fit.length ? "fit" : ""}" data-do="ex" data-id="${e.id}"><span class="grow"><b>${esc(e.n)}</b>${text ? `<div class="soft">${esc(text)}</div>` : ""}</span><span class="soft">${icon("next")}</span></button>`;
     return `<div class="page"><div class="top">${past ? `<button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button>` : ""}<div class="grow"><h2>Übungen</h2>${past ? `<div class="soft">${dateOf(past.start)}, ${past.min} min</div>` : ""}</div><button class="second" data-do="own">${icon("add")}Eigene</button></div>
       ${past ? "" : tipsOn() ? suggestion(now) : `<button class="second" data-do="tips">Vorschläge einblenden</button>`}
       ${now.length ? `<div><h3>${past ? "In diesem Training" : "Dieses Training"}</h3>${now.map(e => line(e, setsText(e) + (e.note ? (e.sets.length ? ", " : "") + e.note : ""))).join("")}</div>` : ""}
-      <div class="chips">${["Alle", ...Object.keys(all)].map(g => `<button data-do="group" data-to="${g}" aria-pressed="${ui.group === g}">${g}</button>`).join("")}</div>
-      <div>${groups.map(g => `<h3>${g}</h3>${all[g].filter(e => !OLD.includes(e.id) || now.some(x => x.id === e.id) || lastOf(e.id)).map(e => { const fit = fitsGoal(e); return line(e, [fit.length ? "Passt: " + namesOf(fit) : "", e.hint].filter(Boolean).join(". "), fit); }).join("")}`).join("")}</div></div>${past ? "" : tabs()}`;
+      <div class="chips">${[EVERY, ...Object.keys(all)].map(g => `<button data-do="group" data-to="${g}" aria-pressed="${ui.group === g}">${shown(g)}</button>`).join("")}</div>
+      <div>${groups.map(g => `<h3>${shown(g)}</h3>${all[g].filter(e => !OLD.includes(e.id) || now.some(x => x.id === e.id) || lastOf(e.id)).map(e => { const fit = fitsGoal(e); return line(e, [fit.length ? "Passt: " + namesOf(fit) : "", e.hint].filter(Boolean).join(". "), fit); }).join("")}`).join("")}</div></div>${past ? "" : tabs()}`;
   },
   one() {
     const e = exercise(ui.ex) || doing().find(x => x.id === ui.ex), now = doing().find(x => x.id === ui.ex), old = lastOf(ui.ex), d = drafted(e), sets = now ? now.sets : [], fresh = !ui.past && !S.start;
-    return `<div class="page"><div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><div class="grow"><h2>${esc(e.n)}</h2>${e.hint ? `<div class="soft">${esc(e.hint)}</div>` : ""}</div></div>
+    return `<div class="page"><div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><div class="grow"><h2>${esc(e.n)}</h2>${e.hint ? `<div class="soft">${esc(e.hint)}</div>` : ""}</div>${isOwn(e.id) && !ui.past ? `<button class="disc" data-do="ownedit" data-id="${e.id}" aria-label="Übung bearbeiten">${icon("edit")}</button>` : ""}</div>
       ${old ? `<div class="card" style="display:block"><span class="soft small">Zuletzt ${dateOf(old.at)}</span><br>${setsText(old)}${old.note ? `<br><span class="soft">${esc(old.note)}</span>` : ""}</div>` : ""}
       ${(t => t ? `<div class="card" style="display:block"><span class="small label">Vorschlag</span><br><b>${esc(t.text)}</b>${t.why ? `<div class="soft">${esc(t.why)}</div>` : ""}${e.k === "w" && !lastOf(e.id) && START[e.id] && !planOf().body ? bodyLine() : ""}</div>` : "")(target(e))}
-      ${DRAW[e.id] ? `<button class="card" data-do="how"><span class="thumb">${still(e.id, DRAW[e.id].frames.length > 1 ? 1 : 0)}</span><span class="grow"><b>So geht es</b><div class="soft">Bewegung und Anleitung</div></span>${icon("next")}</button>` : TAUGHT.includes(e.id) ? `<div class="card soft">Mach diese Übung so, wie sie dir gezeigt wurde.</div>` : ""}
+      ${DRAW[e.id] ? `<button class="card" data-do="how"><span class="thumb">${still(e.id, DRAW[e.id].frames.length > 1 ? 1 : 0)}</span><span class="grow"><b>So geht es</b><div class="soft">Bewegung und Anleitung</div></span>${icon("next")}</button>` : e.steps || e.care ? `<button class="card" data-do="how">${thumb(e)}<span class="grow"><b>So geht es</b><div class="soft">${e.by === "ki" ? "Anleitung von deiner KI" : "Deine Anleitung"}</div></span>${icon("next")}</button>` : TAUGHT.includes(e.id) ? `<div class="card soft">Mach diese Übung so, wie sie dir gezeigt wurde.</div>` : ""}
       ${FIELDS[e.k].map(f => stepperOf(f, d, e)).join("")}
       <button class="main" data-do="save">${fresh ? "Satz speichern, Zeit starten" : "Satz speichern"}</button>
       ${cheer()}
       ${sets.length ? `<div>${sets.map((x, i) => `<div class="row" style="min-height:52px"><span class="soft">Satz ${i + 1}</span><b class="grow">${setText(x)}</b><button class="disc" style="background:none" data-do="unset" data-i="${i}" aria-label="Satz ${i + 1} löschen">${icon("close")}</button></div>`).join("")}</div><input class="field" id="note" maxlength="200" placeholder="Bemerkung" aria-label="Bemerkung" value="${esc(now.note || "")}">` : ""}${progress(e)}${ui.past ? "" : breakChips(e)}</div>`;
-  },
-  how() {
-    const e = exercise(ui.ex), x = DRAW[ui.ex], text = HOW[ui.ex];
-    return `<div class="page"><div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><div class="grow"><h2>${esc(e.n)}</h2><div class="soft">So geht es</div></div></div>
-      <button class="show" data-do="pause" id="show" aria-label="Bewegung anhalten oder abspielen"></button>
-      ${x.stills || x.frames.length === 2 && !x.loop ? `<div class="stills">${(x.stills || [[0, "Start"], [1, "Ende"]]).map(([i, t]) => `<div class="show">${still(ui.ex, i)}<span class="small soft">${t}</span></div>`).join("")}</div>` : ""}
-      <ol>${text.slice(0, 3).map(t => `<li>${t}</li>`).join("")}</ol>
-      <div class="card" style="display:block"><b class="accent">Achte darauf</b><p style="margin-top:4px">${text[3]}</p></div>
-      <p class="soft small">Allgemeine Anleitung. Bei Schmerz, Kribbeln oder Taubheit abbrechen. Vorgaben deiner Behandler gehen vor.</p></div>`;
-  },
-  own() {
-    const o = ui.own, pick = (key, all) => `<div class="chips wrap">${all.map(([v, t]) => `<button data-do="ownset" data-key="${key}" data-to="${v}" aria-pressed="${o[key] === v}">${t}</button>`).join("")}</div>`;
-    return `<div class="page"><div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Eigene Übung</h2></div>
-      <input class="field" id="name" maxlength="60" placeholder="Name" aria-label="Name" value="${esc(o.n)}"><h3>Gruppe</h3>${pick("g", Object.keys(CATALOG).map(g => [g, g]))}<h3>Was du zählst</h3>${pick("k", [["w", "Wdh. und kg"], ["r", "Wiederholungen"], ["s", "Sekunden"], ["m", "Minuten"]])}
-      <div class="grow"></div><button class="main" data-do="ownsave">Hinzufügen</button></div>`;
   },
   log() {
     if (ui.logview === "best") return bestPage();
@@ -412,6 +400,7 @@ const pages = {
     return `<div class="page"><div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Einstellungen</h2></div>
       <div class="card" style="display:block"><b>Vom Sperrbildschirm starten</b><p class="soft" style="margin:4px 0 14px">Die Mitteilung zeigt Start, danach die laufende Zeit und Stopp.</p>
         ${S.allowed ? `<button class="top" style="width:100%;height:48px" role="switch" aria-checked="${S.ready}" data-do="ready"><span class="grow">Auch ohne laufendes Training zeigen</span><span class="switch"></span></button>` : `<button class="second" style="background:var(--accent);color:var(--onAccent)" data-do="allow">Mitteilungen erlauben</button>`}</div>
+      <div class="card" style="display:block"><b>Sprache</b><div class="seg" role="group" aria-label="Sprache" style="margin:10px -4px -4px">${[["", "Wie das Handy"], ["de", "Deutsch"], ["en", "English"]].map(([v, t]) => `<button data-do="lang" data-to="${v}" aria-pressed="${Phone.lang() === v}">${t}</button>`).join("")}</div></div>
       <button class="card" role="switch" aria-checked="${autoRest()}" data-do="norest"><span class="grow"><b>Pause von selbst starten</b><div class="soft">Nach jedem gespeicherten Satz. Die Länge stellst du bei der Übung ein.</div></span><span class="switch"></span></button>
       ${S.tile ? `<div class="card" style="display:block"><b>Kachel im Schnellmenü</b><p class="soft" style="margin:4px 0 14px">Am Sperrbildschirm von oben wischen und „Training“ antippen.</p><button class="second" style="background:var(--track)" data-do="tile">${icon("add")}Kachel hinzufügen</button></div>` : ""}
       <div class="card" style="display:block"><b>Auf dem Samsung</b><p class="soft" style="margin-top:4px">Siehst du am Sperrbildschirm nur ein Symbol? Öffne Einstellungen, Benachrichtigungen, „Benachrichtigungen auf Sperrbildschirm“. Wähle den Stil mit Karten und lass Inhalte anzeigen.</p></div>
@@ -426,7 +415,7 @@ const pages = {
 const tabs = () => `<nav>${[["train", "body", "Training"], ["ex", "weight", "Übungen"], ["log", "history", "Verlauf"], ["meds", "pill", "Einnahme"], ["fit", "heart", "Fitness"], ...(chatOn() ? [["chat", "chat", "Chat"]] : [])].map(([t, i, n]) => `<button data-do="tab" data-to="${t}" ${ui.tab === t ? 'aria-current="page"' : ""}>${icon(i)}${n}</button>`).join("")}</nav>`;
 
 function render() {
-  read(); readHealth(); readChat(); readAbout(); readPhotos(); lookTake(); lookGo(); readPosture(); readBackup(); readWins(); readAi(); inform();
+  read(); readHealth(); readChat(); readAbout(); readPhotos(); lookTake(); lookGo(); readPosture(); readBackup(); readWins(); readAi(); if (ui.tab === "chat") readVoice(); inform();
   if (ui.open && !session(ui.open)) ui.open = null;
   if (ui.past && !session(ui.past)) ui.past = ui.ex = null;
   if (ui.edit && !session(ui.edit)) ui.edit = null;
@@ -434,7 +423,7 @@ function render() {
   const name = ui.setup ? "setup" : ui.body ? "body" : ui.cam ? "cam" : ui.backup ? "backup" : ui.legal ? "legal" : ui.about ? "about" : ui.chatset ? "chatset" : ui.photo ? "photo" : ui.big ? "big" : ui.medform ? "medform" : ui.medinfo ? "medinfo" : ui.medrules ? "medrules" : ui.medplan ? "medplan" : ui.medday ? "medday" : ui.own ? "own" : ui.ex ? (ui.how ? "how" : "one") : ui.past ? "ex" : ui.edit ? "edit" : ui.open ? "open" : ui.late ? "late" : ui.posture ? "posture" : ui.tab, old = document.querySelector(".page"), keep = old && old.dataset.name === name ? old.scrollTop : 0;
   document.getElementById("app").innerHTML = pages[name]() + (ui.gone ? `<div class="bar" role="status"><span class="grow">${esc(ui.gone.text || "Training")}${ui.gone.whole ? "" : " gelöscht"}</span><button data-do="undo">Rückgängig</button></div>` : "");
   const page = document.querySelector(".page"); page.dataset.name = name; page.scrollTop = keep;
-  showing = ui.ex || (coachOn() ? coachOpen()[0]?.e.id : null); drawPicker(); drawMove(); restWant = restLen(); syncCoach(); winTick(); keepPic(); if (ui.tab === "train" || ui.tab === "ex") askAi();
+  showing = ui.ex || (coachOn() ? coachOpen()[0]?.e.id : null); showing &&= drawId(showing); drawPicker(); drawMove(); restWant = restLen(); syncCoach(); winTick(); keepPic(); voiceTick(); if (ui.tab === "train" || ui.tab === "ex") askAi();
 }
 // The moving drawing. It stands still where the phone asks for less motion, until a tap.
 let moveFrom = 0, moveAt = 0, moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -449,9 +438,9 @@ requestAnimationFrame(function tick(now) { if (moving && document.getElementById
 
 const lateAt = () => new Date(`${ui.late.day}T${ui.late.time}`).getTime() || 0;
 const gone = (text, back, whole) => { ui.gone = { text, back, whole }; clearTimeout(goneTimer); goneTimer = setTimeout(() => { ui.gone = null; render(); }, 8000); render(); };
-Object.assign(pages, healthPages, tipPages, chatPages, photoPages, picturePages, bodyPages, cameraPages, posturePages, aboutPages, backupPages, { fit: () => fitPages[ui.fit]() });
+Object.assign(pages, teachPages, healthPages, tipPages, chatPages, photoPages, picturePages, bodyPages, cameraPages, posturePages, aboutPages, backupPages, { fit: () => fitPages[ui.fit]() });
 const acts = {
-  ...healthActs, ...fitActs, ...tipActs, ...chatActs, ...photoActs, ...pictureActs, ...postureActs, ...aiActs, ...lookActs, ...keepActs, ...aboutActs, ...backupActs, ...coachActs, ...bestActs, ...weekActs, ...cameraActs, ...entryActs, ...winActs, ...bodyActs, ...watchActs,
+  ...healthActs, ...fitActs, ...tipActs, ...chatActs, ...photoActs, ...pictureActs, ...postureActs, ...aiActs, ...teachActs, ...voiceActs, ...lookActs, ...keepActs, ...aboutActs, ...backupActs, ...coachActs, ...bestActs, ...weekActs, ...cameraActs, ...entryActs, ...winActs, ...bodyActs, ...watchActs,
   begin() { ui.cheer = ""; if (planOf().today?.free && taken()) saveToday({ free: false }); Phone.begin(); render(); document.querySelector(".page").scrollTop = 0; }, end() { Phone.end(); refresh(); },
   view(d) { ui[d.key] = d.to; render(); }, muscle(d) { toggle(d.id); },
   tab(d) { ui.tab = d.to; render(); document.querySelector(".page").scrollTop = 0; }, setup() { ui.setup = true; render(); },
@@ -473,22 +462,20 @@ const acts = {
   only() { ui.only = !ui.only; render(); },
   drop() { savePlan({ today: null }); const used = S.ex.flatMap(e => exercise(e.id)?.m || []); S.picks = S.picks.filter(m => used.includes(m)); Phone.picks(JSON.stringify(S.picks)); render(); },
   daymuscle(d) { pickMuscle(d.id); },
-  past() { Object.assign(ui, { past: ui.open, group: "Alle" }); render(); }, group(d) { ui.group = d.to; const at = document.querySelector(".chips:not(.wrap)").scrollLeft; render(); document.querySelector(".chips:not(.wrap)").scrollLeft = at; },
+  past() { Object.assign(ui, { past: ui.open, group: EVERY }); render(); }, group(d) { ui.group = d.to; const at = document.querySelector(".chips:not(.wrap)").scrollLeft; render(); document.querySelector(".chips:not(.wrap)").scrollLeft = at; },
   ex(d) { Object.assign(ui, { ex: d.id, draft: null, how: false, cheer: "" }); render(); }, how() { ui.how = true; moveAt = 0; render(); }, pause() { moving = !moving; },
-  step(d) { const f = d.f, by = UNIT[f][1], set = draftShown(); set[f] = Math.max(f === "w" ? 0 : 1, Math.round(((+set[f] || 0) + d.by * by) * 100) / 100); render(); },
+  step(d) { const f = d.f, set = draftShown(), by = f === "w" && HAND.includes(ui.ex || coachOpen()[0]?.e.id) ? 0.5 : UNIT[f][1]; set[f] = Math.max(f === "w" ? 0 : 1, Math.round(((+set[f] || 0) + d.by * by) * 100) / 100); render(); },
   save() {
     const e = exercise(ui.ex) || doing().find(x => x.id === ui.ex); addSet(e, drafted(e)); render();
   },
   unset(d) { setDoing(doing().map(x => (x.id === ui.ex ? { ...x, sets: x.sets.filter((_, i) => i !== +d.i) } : x)).filter(x => x.sets.length)); render(); },
-  own() { ui.own = { n: "", g: ui.group === "Alle" ? "Brust" : ui.group, k: "w" }; render(); }, ownset(d) { ui.own[d.key] = d.to; render(); },
-  ownsave() { const o = ui.own, n = o.n.trim(); if (!n) { document.getElementById("name").focus(); return; } const id = "own-" + Date.now(); S.own = [...S.own, { id, n, g: o.g, k: o.k }]; Phone.own(JSON.stringify(S.own)); Object.assign(ui, { own: null, ex: id, draft: null, how: false }); render(); },
   csv() { Phone.share(btoa(unescape(encodeURIComponent(csv()))), "Krafttraining.csv", "text/csv"); },
   done() { change(ui.open, { done: !session(ui.open).done }); render(); },
   less() { const m = session(ui.open).min; change(ui.open, { min: Math.max(m > 5 ? 5 : 1, Math.ceil(m / 5) * 5 - 5) }); render(); },
   more() { change(ui.open, { min: Math.floor(session(ui.open).min / 5) * 5 + 5 }); render(); },
   remove() { read(); ui.gone = session(ui.open); S.log = S.log.filter(x => x.start !== ui.open); Phone.log(JSON.stringify(S.log)); ui.open = null; ui.tab = "log"; clearTimeout(goneTimer); goneTimer = setTimeout(() => { ui.gone = null; render(); }, 8000); render(); },
   undo() { if (ui.gone.back) { clearTimeout(goneTimer); readHealth(); ui.gone.back(); ui.gone = null; return render(); } read(); clearTimeout(goneTimer); S.log = [...S.log, ui.gone].sort((a, b) => b.start - a.start); Phone.log(JSON.stringify(S.log)); ui.gone = null; render(); },
-  ready() { Phone.ready(!S.ready); render(); }, allow() { Phone.allow(); }, tile() { Phone.tile(); },
+  ready() { Phone.ready(!S.ready); render(); }, lang(d) { Phone.langSet(d.to); render(); }, allow() { Phone.allow(); }, tile() { Phone.tile(); },
   share() { const x = session(ui.open); Phone.share(picture(x).toDataURL("image/png").split(",")[1], picName(x), "image/png"); },
 };
 document.getElementById("app").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b && b.dataset.side && b.dataset.do === "daymuscle") return pickMuscle(nearest(b, e.clientX, e.clientY)); if (b) acts[b.dataset.do](b.dataset, e); });
@@ -496,15 +483,15 @@ document.getElementById("app").addEventListener("click", e => { const b = e.targ
 // What is typed is kept at once, with no new page under the keyboard.
 document.getElementById("app").addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "ask") { ui.ask = t.value; return; }
+  if (t.id === "ask") { const was = micShown(); ui.ask = t.value; if (micShown() !== was) drawSend(); return; }
   if (t.dataset.c) { ui.chatset[t.dataset.c] = t.value; return; }
   if (t.dataset.m) { const m = ui.medform; if (t.dataset.m === "first") { if (t.value >= H.day) m.first = t.value; } else if (t.dataset.m === "time") { if (t.value) { const [h, n] = t.value.split(":").map(Number); m.time = h * 60 + n; } } else m[t.dataset.m] = t.value; return; }
   if (t.dataset.b) { ui.backup.pass = t.value; return; }
   if (t.dataset.y) { ui.body[t.dataset.y] = t.value; return; }
   if (t.dataset.l) { ui.late[t.dataset.l] = t.value; return; }
   if (t.dataset.w === "kg") { const n = parseFloat(t.value.replace(",", ".")); ui.kg = n > 0 ? n : 0; return; }
-  if (t.id === "name") ui.own.n = t.value;
-  else if (t.id === "note") { read(); setDoing(doing().map(x => (x.id === ui.ex ? { ...x, note: t.value.trim() } : x))); }
+  if (t.dataset.o) { ui.own[t.dataset.o] = t.value; return; }
+  if (t.id === "note") { read(); setDoing(doing().map(x => (x.id === ui.ex ? { ...x, note: t.value.trim() } : x))); }
   else if (t.dataset.f) { const n = parseFloat(t.value.replace(",", ".")); if (n >= 0 && n < 10000) { draftShown()[t.dataset.f] = n; syncCoach(); } }
 });
 document.getElementById("app").addEventListener("input", e => { if (e.target.id === "cut") e.target.closest(".wipe").style.setProperty("--cut", e.target.value + "%"); });
@@ -512,13 +499,13 @@ document.getElementById("app").addEventListener("focusin", e => { if (e.target.m
 
 // One line for each exercise, the oldest session first. A session with no exercise has a line of its own.
 function csv() {
-  const cell = v => { v = String(v); if (/^[=+@-]/.test(v)) v = "'" + v; return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, day = ms => { const d = new Date(ms); return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`; };
+  const cell = v => { v = String(v); if (/^[=+@-]/.test(v)) v = "'" + v; return v.includes(CELL) || /["\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, day = ms => german(dayKey(ms));
   const rows = [["Datum", "Übung", "Muskelgruppe", "Sätze", "Wiederholungen", "Gewicht", "Dauer", "Bemerkung"]];
   for (const x of [...S.log].reverse()) {
-    if (!(x.ex || []).length) rows.push([day(x.start), "Krafttraining", short(x.sel), "", "", "", x.min + " min", ""]);
-    for (const e of x.ex || []) rows.push([day(x.start), e.n, e.g, e.sets.length, e.sets.map(s => (s.r == null ? "" : num(s.r))).filter(Boolean).join(" | "), e.sets.some(s => s.w) ? e.sets.map(s => num(s.w || 0)).join(" | ") + " kg" : "", e.sets.filter(s => s.s != null || s.m != null).map(setText).join(" | "), e.note || ""]);
+    if (!(x.ex || []).length) rows.push([day(x.start), shown(LIFT), short(x.sel), "", "", "", x.min + " min", ""]);
+    for (const e of x.ex || []) rows.push([day(x.start), e.n, shown(e.g), e.sets.length, e.sets.map(s => (s.r == null ? "" : num(s.r))).filter(Boolean).join(" | "), e.sets.some(s => s.w) ? e.sets.map(s => num(s.w || 0)).join(" | ") + " kg" : "", e.sets.filter(s => s.s != null || s.m != null).map(setText).join(" | "), e.note || ""]);
   }
-  return "\ufeff" + rows.map(r => r.map(cell).join(";")).join("\r\n") + "\r\n";
+  return "\ufeff" + rows.map(r => r.map(cell).join(CELL)).join("\r\n") + "\r\n";
 }
 
 // The picture of a session, to share.
@@ -558,7 +545,7 @@ window.refresh = () => {
   if (planOf().today && !taken()) { const old = daysAgo(planOf().today.at) > 0 && !S.start; savePlan({ today: null }); if (old && tipsOn()) Phone.picks("[]"); }
   keepPic(); if (S.fresh && session(S.fresh)) { Object.assign(ui, { day: null, turn: 0, open: S.fresh, edit: null, ex: null, how: false, past: null, own: null, skip: [], setup: false, body: null, medform: null, about: false, legal: false, chatset: null, photo: null, big: null, medinfo: null, medrules: false, medplan: false, medday: null, late: null, backup: null, posture: false, tab: "train" }); Phone.seen(); }
   { const n = JSON.parse(Phone.photos()); if (n.fresh) return render(); } inform();
-  if (ui.chatset && document.activeElement?.dataset.c || ui.late || ui.body || document.activeElement?.dataset.b) return;
+  if (ui.chatset && document.activeElement?.dataset.c || ui.late || ui.body || ui.own || document.activeElement?.dataset.b) return;
   if (!ui.chatset && ui.tab === "chat" && document.getElementById("talk")) return chatNews();
   if (!ui.medform) render();
 };
@@ -582,7 +569,8 @@ readFit(); readHealth();
 if (!H.meds) save("meds", FIRST_MEDS.map(m => ({ ...m, from: H.day })));
 readHealth(); keepPast();
 refresh();
-if (location.hash) show(location.hash.slice(1));
+if (location.hash === "#setup") { ui.setup = true; render(); } else if (location.hash) show(location.hash.slice(1));
+if (Q.lines && JSON.stringify(Q.lines) !== JSON.stringify(habitLines())) savePosture({}); // another week, or the other language
 </script>
 </body>
 </html>

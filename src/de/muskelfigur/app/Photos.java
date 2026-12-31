@@ -63,7 +63,7 @@ final class Photos {
         try {
             a.startActivityForResult(i, camera ? CAMERA : GALLERY);
         } catch (RuntimeException e) {
-            Toast.makeText(a, camera ? "Keine Kamera-App gefunden." : "Die Galerie lässt sich nicht öffnen.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, camera ? Lang.t("Keine Kamera-App gefunden.") : Lang.t("Die Galerie lässt sich nicht öffnen."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -87,7 +87,7 @@ final class Photos {
                 }
                 Store.put(c, "photofresh", id);
             } catch (IOException | RuntimeException | OutOfMemoryError e) {
-                wrong = "Das Foto ließ sich nicht lesen.";
+                wrong = Lang.t("Das Foto ließ sich nicht lesen.");
             } finally {
                 if (code == CAMERA) CameraFile.at(c).delete();
             }
@@ -153,11 +153,11 @@ final class Photos {
                 done.add(to);
             }
         } catch (IOException | JSONException | RuntimeException e) {
-            say(a, done.isEmpty() ? "Die Fotos ließen sich nicht speichern." : "Nicht alle Fotos ließen sich speichern.");
+            say(a, done.isEmpty() ? Lang.t("Die Fotos ließen sich nicht speichern.") : Lang.t("Nicht alle Fotos ließen sich speichern."));
             return 0;
         }
-        if (done.isEmpty()) say(a, "Das Foto ist nicht mehr da.");
-        else if (!share) say(a, (done.size() == 1 ? "1 Foto" : done.size() + " Fotos") + " in der Galerie, Ordner Muskel Figur");
+        if (done.isEmpty()) say(a, Lang.t("Das Foto ist nicht mehr da."));
+        else if (!share) say(a, (done.size() == 1 ? Lang.t("1 Foto") : done.size() + Lang.t(" Fotos")) + Lang.t(" in der Galerie, Ordner Muskel Figur"));
         else {
             boolean one = done.size() == 1;
             Intent send = new Intent(one ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE).setType("image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -165,7 +165,7 @@ final class Photos {
             ClipData clip = ClipData.newRawUri(null, done.get(0));
             for (int n = 1; n < done.size(); n++) clip.addItem(new ClipData.Item(done.get(n)));
             send.setClipData(clip);
-            a.runOnUiThread(() -> a.open(Intent.createChooser(send, "Foto teilen")));
+            a.runOnUiThread(() -> a.open(Intent.createChooser(send, Lang.t("Foto teilen"))));
         }
         return done.size();
     }
