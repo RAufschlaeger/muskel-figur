@@ -1,15 +1,15 @@
-## Was ändert sich?
+## What changes?
 
 
-## Ausprobiert
+## Tried
 
-- [ ] Vorschau im Browser
-- [ ] `python test/ui.py` endet mit `errors []`
-- [ ] Auf einem echten Gerät: 
+- [ ] Preview in the browser
+- [ ] `python test/ui.py` ends with `errors []`
+- [ ] On a real device: 
 
-## Bitte bestätigen
+## Please confirm
 
-- [ ] Keine echten Trainings-, Gesundheits- oder Zugangsdaten, auch nicht in Bildern und Tests
-- [ ] Alles ist von mir oder frei lizenziert, Neues steht in `THIRD_PARTY.md`
-- [ ] Mein Beitrag steht unter der MIT-Lizenz dieses Projekts
-- [ ] Mit KI-Hilfe entstanden: ja / nein
+- [ ] No real training, health or access data, also not in pictures and tests
+- [ ] Everything is my own or freely licensed, new things are in `THIRD_PARTY.md`
+- [ ] My contribution is under the MIT license of this project
+- [ ] Created with the help of an AI: yes / no

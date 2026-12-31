@@ -8,7 +8,7 @@ const LIFT = "Krafttraining", EVERY = "Alle"; // keys, not texts: the names of g
 const SHOWN = { Alle: "Alle", Brust: "Brust", Schulter: "Schulter", Schultern: "Schultern", Rücken: "Rücken", Arme: "Arme", Beine: "Beine", Bauch: "Bauch", Gesäß: "Gesäß", Rumpf: "Rumpf", Hand: "Hand", Mobility: "Mobility", Laufen: "Laufen", Radfahren: "Radfahren", Gehen: "Gehen", Wandern: "Wandern", Schwimmen: "Schwimmen", Ellipsentrainer: "Ellipsentrainer", Rudern: "Rudern", Krafttraining: "Krafttraining", Klettern: "Klettern", Sonstiges: "Sonstiges" };
 const shown = key => SHOWN[key] || key, upper = t => t.slice(0, 1).toUpperCase() + t.slice(1);
 
-// WHAT IS PERSONAL is never in this repository. Each person may import a file of their own on the phone (docs/EIGENE-DATEN.md): it lies in the app's storage and survives updates.
+// WHAT IS PERSONAL is never in this repository. Each person may import a file of their own on the phone (docs/OWN-DATA.md): it lies in the app's storage and survives updates.
 const MINE = (() => { try { const m = JSON.parse(Phone.personal() || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; } })(), kindOr = (v, empty) => (v && typeof v === "object" && Array.isArray(v) === Array.isArray(empty) ? v : empty);
 const MY_EXERCISES = kindOr(MINE.exercises, {}); // by group: { Mobility: [["id", "Name", "Hinweis", "r", []]] }, see exercises.part.js
 const MY_ALONE = kindOr(MINE.alone, []); // ids of exercises with no instructions in the app, for example those a therapist showed you

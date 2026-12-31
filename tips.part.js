@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Robert Aufschläger
 // SPDX-License-Identifier: MIT
-// WHEN TO TAKE common food supplements, in our own words. Sources: docs/QUELLEN.md. eat: when, and with food or not, gap: time in between. never and care are the rest: they only show after a tap.
+// WHEN TO TAKE common food supplements, in our own words. Sources: docs/SOURCES.md. eat: when, and with food or not, gap: time in between. never and care are the rest: they only show after a tap.
 // These are leaflets, the same for everybody. The app must not judge what a person takes (interactions, doses): software that does is a medical device in the EU. Only rules that a person wrote down for themselves are compared (docs/EIGENE-DATEN.md).
 const TIPS = {
   d3k2: { eat: "Zu einer Mahlzeit mit etwas Fett. Die Uhrzeit ist egal.", gap: [], never: ["Vitamin K und Gerinnungshemmer (Cumarine): nur mit dem Arzt"], care: ["Das BfR rät zu höchstens 20 µg (800 IE) D3 und 25 µg K2 am Tag. Mehr nur ärztlich begleitet.", "Zähle D3 aus anderen Präparaten mit."] },
@@ -35,23 +35,15 @@ const APART = MY_APART;
 const together = (a, b) => a.every > 1 || b.every > 1 || (a.days ?? 127) & (b.days ?? 127), hours = min => (min % 60 ? `${Math.floor(min / 60)}:${two(min % 60)}` : min / 60) + " Std.";
 // What the person's own rules say about an amount: a quiet line where it is typed in.
 const amountHint = m => (tipOf(m)?.unit === "µg" && /\d\s*mg\b/i.test(m.amount || "") ? "Dieses Mittel wird in µg angegeben, nicht in mg. Sieh auf der Packung nach." : tooMuch(m) ? `Das ist mehr als dein eigener Höchstwert (${limitOf(m)}). Hat dein Arzt die Menge festgelegt, gilt sie.` : "");
-// How far apart two remedies are in the plan, for the pairs that the person wrote down.
-const spaces = id => APART.map(([x, y, min]) => { const a = med(x), b = med(y); if (!a || !b || !together(a, b) || id && x !== id && y !== id) return ""; const d = Math.abs(a.time - b.time), gap = Math.min(d, 1440 - d); return `${id ? (x === id ? b : a).name : a.name + " und " + b.name}: ${hours(gap)}${gap < min ? `, gewünscht sind ${hours(min)}` : ""}`; }).filter(Boolean);
+// How far apart two remedies should be, for the pairs that the person wrote down.
+const spaces = id => APART.map(([x, y, min]) => { const a = med(x), b = med(y); if (!a || !b || !together(a, b) || x !== id && y !== id) return ""; const d = Math.abs(a.time - b.time); return `${(x === id ? b : a).name}: mindestens ${hours(min)}${Math.min(d, 1440 - d) < min ? ", im Plan sind es weniger" : ""}`; }).filter(Boolean);
 const points = (title, l) => (l.length ? `<div class="card" style="display:block"><b>${esc(title)}</b><ul class="points">${l.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "");
 const tipPages = {
   medinfo() {
-    const m = med(ui.medinfo), t = m && tipOf(m);
-    if (!t) return tipPages.medrules();
-    return `<div class="page">${backTop(esc(m.name))}<p class="soft">${m.amount ? esc(m.amount) + ", " : ""}${hm(m.time)} Uhr in deinem Plan</p>${points("Wann", [t.eat].filter(Boolean))}${points("Abstand", t.gap)}${points("Abstand in deinem Plan", spaces(m.id))}
-      ${ui.medmore ? `${points("Nicht zusammen", t.never)}${points("Beachten", [...t.care, ...(t.blood ? ["Vor einer Blutabnahme sagen. " + t.blood] : []), ...(MY_TIPS[m.id] ? [] : [ASK_FIRST])])}` : '<button class="second" data-do="medmore">Weitere Hinweise</button>'}
-      <button class="second" data-do="medrules">Alle Mittel zeigen</button><p class="soft small">Allgemeine Angaben. Deine Verordnung und die Packungsbeilage gehen vor.</p></div>`;
-  },
-  medrules() {
-    const mine = H.meds.filter(tipOf).sort((a, b) => a.time - b.time);
-    return `<div class="page">${backTop("Wann einnehmen")}
-      ${mine.length ? "" : '<p class="soft">Für häufige Nahrungsergänzungsmittel erklärt die App hier, wann du sie am besten nimmst. Trag sie im Plan mit ihrem Namen ein, zum Beispiel Eisen oder Magnesium.</p>'}<div>${mine.map(m => `<button class="row" data-do="medinfo" data-id="${m.id}"><span class="soft" style="width:44px;align-self:flex-start">${hm(m.time)}</span><span class="grow"><b>${esc(m.name)}</b><div class="soft">${[tipOf(m).eat, ...tipOf(m).gap].filter(Boolean).map(esc).join("<br>")}</div></span><span class="soft">${icon("next")}</span></button>`).join("")}</div>
-      ${points("Abstände in deinem Plan", spaces())}
-      <p class="soft small">Die Uhrzeiten sind Vorschläge aus deinem Plan. Die App prüft weder Wechselwirkungen noch Mengen. Das macht die Apotheke: Zeig dort deine Liste, auch bei rezeptfreien Mitteln. Verordnung und Packungsbeilage gehen vor.</p></div>`;
+    const m = med(ui.medinfo), t = tipOf(m), own = [m.amount, m.hint, upper(rhythm(m))].filter(Boolean);
+    return `<div class="page">${backTop(esc(m.name), `<button class="disc" data-do="medform" data-id="${m.id}" aria-label="Ändern">${icon("edit")}</button>`)}${points("Dein Plan", own)}${t ? points("Wann", [t.eat].filter(Boolean)) + points("Abstand", t.gap) : ""}${points("Eigene Abstände", spaces(m.id))}
+      ${!t ? '<p class="soft">Zu diesem Mittel hat die App keine Angaben. Wann du es am besten nimmst, steht in der Packungsbeilage.</p>' : ui.medmore ? `${points("Nicht zusammen", t.never)}${points("Beachten", [...t.care, ...(t.blood ? ["Vor einer Blutabnahme sagen. " + t.blood] : []), ...(MY_TIPS[m.id] ? [] : [ASK_FIRST])])}` : '<button class="second" data-do="medmore">Weitere Hinweise</button>'}
+      <p class="soft small">Allgemeine Angaben. Die App prüft weder Wechselwirkungen noch Mengen, das macht die Apotheke. Deine Verordnung und die Packungsbeilage gehen vor.</p></div>`;
   },
 };
-const tipActs = { medinfo(d) { ui.medinfo = d.id; ui.medmore = false; render(); }, medmore() { ui.medmore = true; render(); }, medrules() { ui.medinfo = null; ui.medrules = true; render(); } };
+const tipActs = { medinfo(d) { ui.medinfo = d.id; ui.medmore = false; render(); }, medmore() { ui.medmore = true; render(); } };

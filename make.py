@@ -32,24 +32,24 @@ def signing_key():
         k = rsa.generate_private_key(65537, 3072); name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Muskel Figur")]); d = datetime.datetime(2026, 1, 1)
         crt = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(k.public_key()).serial_number(x509.random_serial_number()).not_valid_before(d).not_valid_after(d + datetime.timedelta(days=36500)).sign(k, hashes.SHA256())
         open("signing-key.pem", "wb").write(k.private_bytes(ser.Encoding.PEM, ser.PrivateFormat.PKCS8, ser.NoEncryption()) + crt.public_bytes(ser.Encoding.PEM))
-        print("Neuer Schlüssel: signing-key.pem. Sichere ihn. Nur damit signierte Versionen lassen sich als Update installieren.")
+        print("New key: signing-key.pem. Keep it safe. Only versions signed with it can be installed as an update.")
     os.chmod("signing-key.pem", 0o600)
 if sys.argv[1:2] == ["--key"]: signing_key(); sys.exit()
 
 def tools():
     """The official Android SDK. TOOLS names its parts one by one: android.jar, aapt2, d8.jar."""
     if os.environ.get("TOOLS"): return [os.path.join(os.environ["TOOLS"], n) for n in ("android.jar", "aapt2", "d8.jar")]
-    home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or sys.exit("Setze ANDROID_HOME auf den Ordner deines Android SDK. Siehe docs/BAUEN.md.")
+    home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or sys.exit("Set ANDROID_HOME to the folder of your Android SDK. See docs/BUILD.md.")
     jar = os.path.join(home, "platforms", "android-34", "android.jar"); found = os.path.join(home, "build-tools")
     ready = [v for v in (os.listdir(found) if os.path.isdir(found) else []) if re.fullmatch(r"[\d.]+", v) and int(v.split(".")[0]) >= 34 and os.path.exists(os.path.join(found, v, "lib", "d8.jar"))]
-    if not os.path.exists(jar) or not ready: sys.exit('Es fehlen Teile des SDK. Installiere sie mit: sdkmanager "platforms;android-34" "build-tools;34.0.0"')
+    if not os.path.exists(jar) or not ready: sys.exit('Parts of the SDK are missing. Install them with: sdkmanager "platforms;android-34" "build-tools;34.0.0"')
     best = os.path.join(found, max(ready, key=lambda v: [int(x) for x in v.split(".")]))
     return [jar, os.path.join(best, "aapt2.exe" if os.name == "nt" else "aapt2"), os.path.join(best, "lib", "d8.jar")]
 JAR, AAPT, R8 = tools()
 run = lambda *a: sp.run(a, check=True)
 shutil.rmtree("build", ignore_errors=True); os.makedirs("build/gen/de/muskelfigur/app")
 repo = (os.environ.get("GITHUB_REPOSITORY") or (text("repo.txt") if os.path.exists("repo.txt") else "")).strip()
-if repo and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo): sys.exit("repo.txt braucht die Form name/repository.")
+if repo and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo): sys.exit("repo.txt has to look like name/repository.")
 open("build/gen/de/muskelfigur/app/Repo.java", "w").write(f'package de.muskelfigur.app;\nfinal class Repo {{ static final String NAME = "{repo}"; }}\n')
 data = page("assets/index.html"); page("assets/index-en.html", True)
 # the icon, from the same shapes
@@ -124,6 +124,6 @@ def signed_zip(files):
 both = [os.path.join("src", "de", "muskelfigur", "app", f) for f in ("Wear.java", "WearIn.java")]
 apk("Muskel-Figur-Uhr.apk", "uhr/AndroidManifest.xml", "30", both + java("uhr/src", "build/gen-uhr"))
 # It travels inside the one for the phone, which hands it over in one message (Peer.update). A message holds 100 KB.
-if os.path.getsize("Muskel-Figur-Uhr.apk") > 95000: sys.exit("Muskel-Figur-Uhr.apk ist zu groß, um sie in einer Nachricht an die Uhr zu schicken.")
+if os.path.getsize("Muskel-Figur-Uhr.apk") > 95000: sys.exit("Muskel-Figur-Uhr.apk is too large to be sent to the watch in one message.")
 shutil.copy("Muskel-Figur-Uhr.apk", "assets/uhr.apk")
 apk("Muskel-Figur.apk", "AndroidManifest.xml", "29", java("src", "build/gen"), "-A", "assets")

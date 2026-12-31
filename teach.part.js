@@ -9,7 +9,7 @@ const isOwn = id => S.own.some(o => o.id === id);
 const saveOwn = list => { S.own = list; Phone.own(JSON.stringify(list)); };
 
 // A block ```uebung of the agent. What does not fit is left out: a wrong muscle, a link, a text that is too long. Null where not even the name is good.
-const musclesFrom = x => { const f = flat(x); return NAMES[x] ? [x] : ALL.filter(id => flat(id) === f || flat(NAMES[id]) === f).concat(Object.keys(GROUPS).filter(g => [g, shown(g)].some(y => flat(y) === f)).flatMap(g => GROUPS[g])); };
+const musclesFrom = x => { const f = flat(x); return NAMES[x] ? [x] : ALL.filter(id => flat(id) === f || flat(NAMES[id]) === f || f.length > 5 && flat(NAMES[id]).startsWith(f)).concat(Object.keys(GROUPS).filter(g => [g, shown(g)].some(y => flat(y) === f)).flatMap(g => GROUPS[g])); };
 const groupFor = (name, m) => Object.keys(CATALOG).find(g => [g, shown(g)].some(x => flat(x) === flat(name || ""))) || Object.keys(GROUP_MUSCLES).find(g => GROUP_MUSCLES[g][0] === m) || Object.keys(GROUP_MUSCLES).find(g => GROUP_MUSCLES[g].includes(m)) || Object.keys(CATALOG).at(-1);
 const twinOf = n => Object.values(catalog()).flat().find(e => [e.n, ...(ALSO[e.id] || [])].some(x => flat(x) === flat(n)));
 function readNew(o) {

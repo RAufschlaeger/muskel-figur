@@ -1,0 +1,21 @@
+name: Report a bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**This issue is public.** Write nothing about your health, and black out screenshots, addresses and tokens."
+  - type: textarea
+    id: what
+    attributes: { label: "What happens, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: "How can it be reproduced?" }
+  - type: input
+    id: version
+    attributes: { label: Version of the app, description: "Lock at the top right, About the app and updates" }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Phone and watch, placeholder: "Galaxy S24 Ultra, Galaxy Watch 8" }

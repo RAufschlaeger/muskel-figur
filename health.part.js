@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Robert Aufschläger
 // SPDX-License-Identifier: MIT
-// REMEDIES AND WEIGHT, apart from the training. A tick says "taken today", with no time. The times only suggest, and remind.
+// REMEDIES AND WEIGHT, apart from the training. A tick says "taken today", with no time. The times only give the order, and remind: the page shows no clock times, only which come first.
 let H;
 // Weights that come from Health Connect fill the days with no entry of the person; they are never saved as such.
 const readHealth = () => { H = JSON.parse(Phone.health()); const own = new Set(H.weights.map(w => w.day)); H.weights = [...H.weights, ...Object.entries(F.days).filter(([d, v]) => v.kg && !own.has(d) && !NO_WEIGHT.includes(d) && !(planOf().noweight || []).includes(d)).map(([day, v]) => ({ day, kg: v.kg, hc: true }))].sort((a, b) => b.day.localeCompare(a.day)); };
@@ -15,10 +15,18 @@ const nextDue = (m, from = H.day) => { for (let i = 0; i <= 400; i++) { const d 
 const dayName = day => (day === H.day ? "heute" : day === shift(H.day, 1) ? "morgen" : dateOf(dayMs(day))), rhythm = m => (m.every > 1 ? `alle ${m.every} Tage, ${took(m.id, H.day) || !dueOn(m, H.day) ? "wieder " + dayName(nextDue(m, shift(H.day, 1))) : "heute"}` : "");
 const tickMeds = (ids, day, on) => { readHealth(); H.log = H.log.filter(e => !(ids.includes(e.id) && e.day === day)); if (on) for (const id of ids) { const m = med(id); if (m) H.log.push({ id, day, name: m.name, amount: m.amount || "" }); } save("medlog", H.log); };
 const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], backTop = (title, right = "") => `<div class="top"><button class="disc" data-do="close" aria-label="Zurück">${icon("back")}</button><h2 class="grow">${title}</h2>${right}</div>`;
-const medRow = (m, day, act) => { const on = took(m.id, day), sub = [m.amount, m.hint || tipOf(m)?.eat].filter(Boolean).join(". "); return `<div class="medline"><button class="row" role="checkbox" aria-checked="${on}" data-do="${act}" data-id="${m.id}"><span class="check">${icon("check")}</span><span class="grow"><b>${esc(m.name)}</b>${sub ? `<div class="soft">${esc(sub)}</div>` : ""}</span></button>${tipOf(m) && med(m.id) ? `<button class="disc" data-do="medinfo" data-id="${m.id}" aria-label="Wann ${esc(m.name)} einnehmen">${icon("info")}</button>` : ""}</div>`; };
+const medRow = (m, day, act) => { const on = took(m.id, day); return `<div class="medline"><button class="row" role="checkbox" aria-checked="${on}" data-do="${act}" data-id="${m.id}"><span class="check">${icon("check")}</span><span class="grow"><b>${esc(m.name)}</b></span></button>${med(m.id) ? `<button class="disc" data-do="medinfo" data-id="${m.id}" aria-label="Mehr zu ${esc(m.name)}">${icon("info")}</button>` : ""}</div>`; };
 const kilo = n => n.toFixed(1).replace(".", DOT), signed = n => (Math.abs(n) < 0.05 ? "±0" : (n > 0 ? "+" : "−") + kilo(Math.abs(n)));
 // Before today, the last weight at least n days old.
 const before = n => H.weights.find(w => w.day <= shift(H.day, -n));
+
+// The place in the order: remedies with the same time are taken together. Two chips lead before the first and behind the last.
+const stepOf = time => [...new Set(H.meds.map(m => m.time))].filter(t => t < time).length + 1;
+function orderChips(m) {
+  const others = H.meds.filter(x => x.id !== m.id), times = [...new Set(others.map(x => x.time))].sort((a, b) => a - b); if (!times.length) return '<p class="soft small">Noch steht nichts anderes im Plan.</p>';
+  const chip = (t, text, on) => `<button data-do="medorder" data-to="${t}" aria-pressed="${on}">${esc(text)}</button>`;
+  return `<div class="chips wrap" role="group" aria-label="Reihenfolge">${chip(Math.max(0, times[0] - 60), "Zuerst", m.time < times[0])}${times.map((t, i) => chip(t, `${i + 1}. mit ${others.filter(x => x.time === t).map(x => x.name).join(", ")}`, m.time === t)).join("")}${chip(Math.min(1439, times.at(-1) + 60), "Zum Schluss", m.time > times.at(-1))}</div>`;
+}
 
 const healthPages = {
   meds() {
@@ -27,8 +35,7 @@ const healthPages = {
     const first = shift(H.day, -((new Date(dayMs(H.day)).getDay() + 6) % 7) - 21);
     return `<div class="page"><div class="top"><div class="grow"><div class="soft">Einnahme, ${dateOf(dayMs(H.day))}</div><h1>${!all.length ? "Nichts geplant" : done === all.length ? "Alles genommen" : `${done} von ${all.length}`}</h1></div><button class="disc" data-do="medplan" aria-label="Plan ändern">${icon("edit")}</button></div>
       ${S.allowed ? "" : `<button class="card" data-do="allow"><span class="grow"><b>Erinnerungen sind aus</b><div class="soft">Antippen und Mitteilungen erlauben</div></span>${icon("next")}</button>`}
-      <button class="card" data-do="medrules"><span class="grow"><b>Wann du was am besten nimmst</b><div class="soft">Uhrzeit, Essen und Abstände kurz erklärt</div></span>${icon("next")}</button>
-      ${[...slots].map(([t, l]) => { const open = l.filter(m => !took(m.id, H.day)); return `<div class="plan"><div class="top" style="min-height:44px"><h3 class="grow">Vorschlag ${hm(t)}</h3>${open.length > 1 ? `<button class="link small label" data-do="medall" data-id="${open.map(m => m.id).join()}">Alle genommen</button>` : ""}</div>${l.map(m => medRow(m, H.day, "medtick")).join("")}</div>`; }).join("")}
+      ${[...slots.values()].map((l, i) => { const open = l.filter(m => !took(m.id, H.day)); return `<div class="plan"><div class="top" style="min-height:44px"><h3 class="grow">${slots.size > 1 ? `${i + 1}. Einnahme` : "Heute"}</h3>${open.length > 1 ? `<button class="link small label" data-do="medall" data-id="${open.map(m => m.id).join()}">Alle genommen</button>` : ""}</div>${l.map(m => medRow(m, H.day, "medtick")).join("")}</div>`; }).join("")}
       ${(l => (l.length ? `<div class="plan"><h3 style="padding:8px 0">Heute nicht dran</h3>${l.map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><div class="soft">${esc(upper(rhythm(m)))}</div></span></div>`).join("")}</div>` : ""))(H.meds.filter(m => m.every > 1 && !dueOn(m, H.day)))}
       <h3>Letzte 4 Wochen</h3><div class="month">${WEEKDAYS.map(d => `<span class="soft small">${d}</span>`).join("")}${Array.from({ length: 28 }, (_, n) => shift(first, n)).map(day => { const p = planned(day), n = p.filter(m => took(m.id, day)).length, full = p.length && n === p.length; return `<button data-do="medday" data-id="${day}" class="${full ? "full" : ""}" ${day > H.day || !p.length && !H.log.some(e => e.day === day) ? "disabled" : ""} aria-label="${dateOf(dayMs(day))}, ${n} von ${p.length}"><i style="height:${p.length && !full ? n / p.length * 100 : 0}%"></i><span>${+day.slice(8)}</span></button>`; }).join("")}</div>
       ${H.log.length ? `<button class="second" data-do="medcsv">${icon("table")}CSV teilen</button>` : ""}
@@ -40,19 +47,20 @@ const healthPages = {
   },
   medplan() {
     return `<div class="page">${backTop("Dein Plan", `<button class="second" data-do="medform" data-id="">${icon("add")}Neu</button>`)}
-      <div>${[...H.meds].sort((a, b) => a.time - b.time).map(m => `<button class="row" data-do="medform" data-id="${m.id}"><span class="soft" style="width:44px">${hm(m.time)}</span><span class="grow"><b>${esc(m.name)}</b><div class="soft">${esc(m.amount || "Menge eintragen")}${rhythm(m) ? ", " + rhythm(m) : ""}${m.remind === false ? ", ohne Erinnerung" : ""}</div></span><span class="soft">${icon("next")}</span></button>`).join("") || '<p class="soft">Noch nichts im Plan.</p>'}</div>
+      <div>${[...H.meds].sort((a, b) => a.time - b.time).map(m => `<button class="row" data-do="medform" data-id="${m.id}"><span class="soft" style="width:24px">${stepOf(m.time)}.</span><span class="grow"><b>${esc(m.name)}</b><div class="soft">${esc(m.amount || "Menge eintragen")}${rhythm(m) ? ", " + rhythm(m) : ""}${m.remind === false ? ", ohne Erinnerung" : ""}</div></span><span class="soft">${icon("next")}</span></button>`).join("") || '<p class="soft">Noch nichts im Plan.</p>'}</div>
       <button class="card" role="switch" aria-checked="${H.names}" data-do="mednames"><span class="grow"><b>Namen am Sperrbildschirm</b><div class="soft">Sonst steht dort nur „Erinnerung“.</div></span><span class="switch"></span></button>
       <button class="card" data-do="battery"><span class="grow"><b>Erinnerungen kommen nicht?</b><div class="soft">Öffne die App-Info, dann Akku, und wähle „Nicht eingeschränkt“.</div></span>${icon("next")}</button></div>`;
   },
   medform() {
     const m = ui.medform, field = (key, label, more) => `<label class="soft">${label}<input class="field" style="margin-top:6px" data-m="${key}" ${more}></label>`;
     return `<div class="page">${backTop(m.id ? "Ändern" : "Hinzufügen", m.id ? `<button class="disc" data-do="medremove" aria-label="Löschen">${icon("trash")}</button>` : "")}
-      ${field("name", "Name", `maxlength="60" value="${esc(m.name)}"`)}${field("amount", "Menge laut Verordnung oder Packung", `maxlength="60" value="${esc(m.amount || "")}"`)}${amountHint(m) ? `<p class="soft small">${esc(amountHint(m))}</p>` : ""}${field("hint", "Hinweis", `maxlength="100" value="${esc(m.hint || "")}"`)}${field("time", "Vorgeschlagene Uhrzeit", `type="time" value="${hm(m.time)}"`)}
+      ${field("name", "Name", `maxlength="60" value="${esc(m.name)}"`)}${field("amount", "Menge laut Verordnung oder Packung", `maxlength="60" value="${esc(m.amount || "")}"`)}${amountHint(m) ? `<p class="soft small">${esc(amountHint(m))}</p>` : ""}${field("hint", "Hinweis", `maxlength="100" value="${esc(m.hint || "")}"`)}
+      <h3>Reihenfolge</h3>${orderChips(m)}
       <div class="seg" role="group" aria-label="Wie oft"><button data-do="medrhythm" data-to="" aria-pressed="${!(m.every > 1)}">Wochentage</button><button data-do="medrhythm" data-to="1" aria-pressed="${m.every > 1}">Alle paar Tage</button></div>
       ${m.every > 1 ? `<div class="card" style="display:block"><div class="top"><button class="disc" style="background:var(--track)" data-do="medevery" data-by="-1" aria-label="Öfter">${icon("minus")}</button><b class="grow" style="text-align:center">Alle ${m.every} Tage</b><button class="disc" style="background:var(--track)" data-do="medevery" data-by="1" aria-label="Seltener">${icon("add")}</button></div>
         <label class="soft" style="display:block;margin-top:12px">Nächste Einnahme<input class="field" style="margin-top:6px;background:var(--track)" type="date" data-m="first" min="${H.day}" value="${m.first}"></label><p class="soft small" style="margin-top:8px">Danach: ${[1, 2, 3].map(i => dateOf(dayMs(shift(m.first, m.every * i)))).join(", ")} An den Tagen dazwischen erinnert die App nicht.</p></div>`
       : `<div class="chips wrap" role="group" aria-label="Tage">${WEEKDAYS.map((d, n) => `<button data-do="medset" data-n="${n}" aria-pressed="${!!((m.days >> n) & 1)}">${d}</button>`).join("")}</div>`}
-      <button class="card" role="switch" aria-checked="${m.remind !== false}" data-do="medremind"><span class="grow">Zur vorgeschlagenen Zeit erinnern</span><span class="switch"></span></button>
+      <button class="card" role="switch" aria-checked="${m.remind !== false}" data-do="medremind"><span class="grow">Erinnern</span><span class="switch"></span></button>${m.remind !== false ? field("time", "Uhrzeit der Erinnerung", `type="time" value="${hm(m.time)}"`) : ""}
       <button class="main" data-do="medsave">Speichern</button></div>`;
   },
   weight() {
@@ -84,7 +92,7 @@ const healthActs = {
   medform(d) { ui.medform = d.id ? { days: 127, ...med(d.id), ...(med(d.id).every > 1 ? { first: nextDue(med(d.id), took(d.id, H.day) ? shift(H.day, 1) : H.day) } : {}) } : { name: "", amount: "", hint: "", time: 480, days: 127, from: H.day }; render(); },
   medrhythm(d) { const m = ui.medform; if (d.to) { m.every = m.every > 1 ? m.every : 5; m.first = m.first >= H.day ? m.first : H.day; } else { delete m.every; delete m.first; } render(); },
   medevery(d) { const m = ui.medform; m.every = Math.max(2, Math.min(90, m.every + +d.by)); render(); },
-  medset(d) { ui.medform.days = (ui.medform.days ^ (1 << +d.n)) || ui.medform.days; render(); }, medremind() { ui.medform.remind = ui.medform.remind === false; render(); },
+  medset(d) { ui.medform.days = (ui.medform.days ^ (1 << +d.n)) || ui.medform.days; render(); }, medorder(d) { ui.medform.time = +d.to; render(); }, medremind() { ui.medform.remind = ui.medform.remind === false; render(); },
   medsave() { const m = ui.medform; m.name = m.name.trim(); if (m.every > 1 && !(m.first >= H.day)) m.first = H.day; { const o = med(m.id); if (o?.every > 1 && o.every === m.every && dueOn(o, m.first)) m.first = o.first; } if (!m.name) { document.querySelector("[data-m=name]").focus(); return; } readHealth(); save("meds", m.id ? H.meds.map(x => (x.id === m.id ? m : x)) : [...H.meds, { ...m, id: "m" + Date.now() }]); ui.medform = null; render(); },
   medremove() { const m = med(ui.medform.id); save("meds", H.meds.filter(x => x.id !== m.id)); ui.medform = null; gone(m.name, () => save("meds", [...H.meds, m])); },
   mednames() { Phone.names(!H.names); render(); }, battery() { Phone.battery(); },

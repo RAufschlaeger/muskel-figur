@@ -32,7 +32,7 @@ class English:
         new = self.say(text.strip()); return text if new in (None, "=") else text[:len(text) - len(text.lstrip())] + new + text[len(text.rstrip()):]
 
     def done(self):
-        if self.missing: sys.exit("In lang/en.json fehlt das Englische zu:\n  " + "\n  ".join(self.missing))
+        if self.missing: sys.exit("The English is missing in lang/en.json for:\n  " + "\n  ".join(self.missing))
 
 class Reader:
     """Goes through JavaScript and hands every text to say(german), which returns the other one."""
@@ -120,8 +120,8 @@ def every(en):
 
 if __name__ == "__main__":
     en = every(English())
-    print("\n".join("Fehlt: " + m for m in en.missing) or "Alles übersetzt.")
+    print("\n".join("Missing: " + m for m in en.missing) or "Everything is translated.")
     for k in en.all:
-        if k not in en.used: print("Wird nicht mehr gebraucht:", k)
-    if sys.argv[1:] == ["alles"]: print("Unverändert, weil es nach Code aussieht:", " | ".join(k for k in sorted(en.quiet) if not re.match(r"M[\d.]+ ", k)))
+        if k not in en.used: print("No longer needed:", k)
+    if sys.argv[1:] == ["all"]: print("Unchanged, because it looks like code:", " | ".join(k for k in sorted(en.quiet) if not re.match(r"M[\d.]+ ", k)))
     sys.exit(1 if en.missing else 0)

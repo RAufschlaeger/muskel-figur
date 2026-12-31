@@ -1,13 +1,13 @@
-# Backup auf deinem OpenClaw-Server
+# Backup on your OpenClaw server
 
-> **Freiwillig.** Du brauchst das nur mit einem eigenen OpenClaw-Server. Ohne Backup läuft die App genauso.
+> **Optional.** You only need this with your own OpenClaw server. The app works just as well without backups.
 
-Die App sichert auf Wunsch alles, was sie speichert: Training, Einnahme, Gewicht, Uhr-Werte, Haltung, Fotos, importierte Daten und Chat. Nicht dabei sind Token und Passwörter. Sie nutzt dieselbe Adresse und dasselbe Token wie der Chat. Dafür braucht der Server einmal eine kleine Erweiterung.
+If you want, the app backs up everything it stores: workouts, intake, weight, watch data, posture, photos, imported data and chat. Tokens and passwords are left out. It uses the same address and token as the chat. The server needs a small extension for this, once.
 
-## Einrichten
+## Set up
 
-1. Lade `muskel-figur-backup.zip` aus den **Releases** oder nimm den Ordner `openclaw-backup`. Lies `index.js`, es sind unter 100 Zeilen.
-2. Installiere sie auf dem Rechner mit OpenClaw:
+1. Download `muskel-figur-backup.zip` from the **Releases** or take the folder `openclaw-backup`. Read `index.js`, it has fewer than 100 lines.
+2. Install it on the computer with OpenClaw:
 
 ```sh
 unzip muskel-figur-backup.zip -d muskel-figur-backup
@@ -15,22 +15,22 @@ openclaw plugins install ./muskel-figur-backup --force --accept-capabilities
 openclaw gateway restart
 ```
 
-`--force` bestätigt, dass du der Quelle vertraust, `--accept-capabilities` die Rechte der Erweiterung. Nutzt du `plugins.allow`, ergänze dort `muskel-figur-backup`.
+`--force` confirms that you trust the source, `--accept-capabilities` the rights of the extension. If you use `plugins.allow`, add `muskel-figur-backup` there.
 
-3. In der App: Schloss oben rechts, **Backup auf deinem Server**, einschalten. Ein Passwort ist freiwillig. Vergisst du es, sind die Backups verloren.
+3. In the app: the lock at the top right, **Backup on your server**, turn it on. A password is optional. If you forget it, the backups are lost.
 
-## Wann gesichert wird
+## When it backs up
 
-Kurz nach jedem Verlassen der App und zweimal am Tag, sobald der Server erreichbar ist. Hat sich nichts geändert, wird nichts übertragen. Klappt es 3 Tage nicht, zeigt die App eine Warnung.
+Shortly after you leave the app and twice a day, whenever the server can be reached. If nothing has changed, nothing is sent. If it fails for 3 days, the app shows a warning.
 
-Aufbewahrt werden die letzten 30 Tage und je Monat der letzte Stand, im Ordner `~/.openclaw/muskel-figur-backup`. In der App gelöschte Fotos verschwinden auch dort.
+It keeps the last 30 days and the last version of each month, in the folder `~/.openclaw/muskel-figur-backup`. Photos that you delete in the app disappear there too.
 
-## Neues Handy
+## New phone
 
-App installieren, Chat einschalten, den Agenten verbinden, Backup einschalten. Liegt schon ein Backup auf dem Server, überschreibt die App es nicht, sondern fragt. Tippe auf den gewünschten Stand und dann auf **Ersetzen**. Das lässt sich einmal rückgängig machen.
+Install the app, turn on the chat, connect the agent, turn on the backup. If there is a backup on the server already, the app does not overwrite it but asks. Tap the version you want, then **Replace**. You can undo this once.
 
-Das Backup liegt auf **einem** Rechner. Fällt er aus, während auch das Handy verloren ist, ist alles weg. Nimm den Ordner in die Sicherung des Rechners auf.
+The backup is on **one** computer. If that fails while the phone is lost too, everything is gone. Include the folder in the backup of the computer.
 
-## Grenzen
+## Limits
 
-Geprüft mit OpenClaw 2026.12.22. Die Schnittstelle für Erweiterungen gilt dort als experimentell. Wer das Gateway-Token hat, kann die Backups abrufen und löschen.
+Tested with OpenClaw 2026.12.22. The interface for extensions counts as experimental there. Whoever has the gateway token can fetch and delete the backups.

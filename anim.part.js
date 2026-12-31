@@ -15,6 +15,9 @@ const bone = (c, w, ...ps) => `<path d="M${ps.map(pt).join("L")}" fill="none" st
 const curve = (c, w, p, k, q) => `<path d="M${pt(p)}Q${pt(k)} ${pt(q)}" fill="none" stroke="var(--box)" stroke-width="${w + 4}" stroke-linecap="round"/><path d="M${pt(p)}Q${pt(k)} ${pt(q)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const rod = (p, q, w = 3) => `<path d="M${pt(p)}L${pt(q)}" stroke="var(--soft)" stroke-width="${w}" stroke-linecap="round"/>`;
 const ball = (p, r, fill = "var(--soft)") => `<circle cx="${pt([p[0]])}" cy="${pt([p[1]])}" r="${r}" fill="${fill}" stroke="var(--box)" stroke-width="2"/>`;
+// A hand at the end of a forearm that points to deg. A fist where it holds something, else palm, fingers and thumb.
+const handAt = (p, deg, fist, side = 1, c = "var(--muscle)") => (fist ? ball(p, 6.5, c) + `<path d="M${pt(go(p, deg - 60 * side, 4))}L${pt(go(p, deg + 50 * side, 3.5))}" stroke="var(--box)" stroke-width="1.500" stroke-linecap="round"/>` : bone(c, 4, go(p, deg, 1), go(p, deg - 48 * side, 10)) + bone(c, 7, p, go(p, deg, 11)));
+const aim = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
 const FLOOR = rod([10, 172], [230, 172], 2);
 const paintOf = hot => k => (hot.includes(k) ? "var(--accent)" : "var(--muscle)");
 
@@ -25,7 +28,8 @@ function sideView(p, x) {
   const leg = i => { const q = p["foot" + i] ?? (i && p.l2 != null ? null : p.foot), r = q ? reach(hip, q, LEN.l, LEN.s, p.kb ?? -1) : null, k = r ? r[0] : go(hip, p["l" + i] ?? p.l, LEN.l), an = r ? r[1] : go(k, p["s" + i] ?? p.s, LEN.s); return [k, an, go(an, p["ft" + i] ?? p.ft ?? 0, LEN.ft)]; };
   const A = arm(""), B = arm("2"), L = leg(""), R = leg("2"), j = { hip, sh, head, el: A[0], hand: A[1], hand2: B[1], knee: L[0], foot: L[1], foot2: R[1] };
   const legs = (g, dark) => bone(dark ? far : c("shin"), 10, g[1], g[2]) + bone(dark ? far : c("shin"), 12, g[0], g[1]) + bone(dark ? far : c("thigh"), 16, hip, g[0]);
-  return `${x.under ? x.under(j, p) : ""}${bone(far, 9, sh, ...B)}${legs(R, true)}${bone("var(--muscle)", 8, neck, head)}${ball(head, 11, "var(--muscle)")}${x.faceless ? "" : `<circle cx="${go(head, (p.n ?? p.t) + 90, 10.5)[0]}" cy="${go(head, (p.n ?? p.t) + 90, 10.5)[1]}" r="3.500" fill="var(--muscle)"/>`}${legs(L)}${p.arch != null ? curve(c("back"), 21, hip, [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2 - p.arch], sh) : bone(c("back"), 21, hip, go(hip, p.t, LEN.t - 4))}${bone(c("hip"), 19, hip, go(hip, p.t, 3))}${x.mid ? x.mid(j, p) : ""}${bone(c("fore"), 9, A[0], A[1])}${bone(c("arm"), 11, sh, A[0])}${c("shoulder") === "var(--accent)" ? ball(sh, 8, "var(--accent)") : ""}${x.over ? x.over(j, p) : ""}`;
+  const hand = (l, k) => handAt(l[1], l[1][1] > 158 ? 0 : aim(l[0], l[1]), x.fist ?? !!x.over, 1, k);
+  return `${x.under ? x.under(j, p) : ""}${bone(far, 9, sh, ...B)}${hand(B, far)}${legs(R, true)}${bone("var(--muscle)", 8, neck, head)}${ball(head, 11, "var(--muscle)")}${x.faceless ? "" : `<circle cx="${go(head, (p.n ?? p.t) + 90, 10.5)[0]}" cy="${go(head, (p.n ?? p.t) + 90, 10.5)[1]}" r="3.500" fill="var(--muscle)"/>`}${legs(L)}${p.arch != null ? curve(c("back"), 21, hip, [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2 - p.arch], sh) : bone(c("back"), 21, hip, go(hip, p.t, LEN.t - 4))}${bone(c("hip"), 19, hip, go(hip, p.t, 3))}${x.mid ? x.mid(j, p) : ""}${bone(c("fore"), 9, A[0], A[1])}${bone(c("arm"), 11, sh, A[0])}${c("shoulder") === "var(--accent)" ? ball(sh, 8, "var(--accent)") : ""}${x.over ? x.over(j, p) : ""}${hand(A)}`;
 }
 // Front view. a, f, hand: the arm on the right of the picture; the left one mirrors it.
 function frontView(p, x) {
@@ -34,12 +38,12 @@ function frontView(p, x) {
     return { s: flip(s), e: flip(e), h: flip(h), H: flip(H), k: flip(k), n: flip(n), m };
   }), head = [cx, sh[1] - 18];
   return `${x.under ? x.under(both, p) : ""}${both.map(b => bone(c("shin"), 12, b.k, b.n) + bone(c("thigh"), 16, b.H, b.k)).join("")}${bone("var(--muscle)", 8, sh, head)}<path d="M${cx - 20} ${sh[1]}L${cx + 20} ${sh[1]}L${cx + 14} ${hip[1]}L${cx - 14} ${hip[1]}Z" fill="${c("back")}" stroke="${c("back")}" stroke-width="10" stroke-linejoin="round"/>${ball(head, 11, "var(--muscle)")}
-    ${both.map(b => bone(c("fore"), 9, b.e, b.h) + bone(c("arm"), 11, b.s, b.e) + (x.hot.includes("shoulder") ? ball(b.s, 9, "var(--accent)") : "")).join("")}${x.over ? x.over(both, p) : ""}`;
+    ${both.map(b => bone(c("fore"), 9, b.e, b.h) + bone(c("arm"), 11, b.s, b.e) + (x.hot.includes("shoulder") ? ball(b.s, 9, "var(--accent)") : "")).join("")}${x.over ? x.over(both, p) : ""}${both.map(b => handAt(b.h, aim(b.e, b.h), x.fist ?? !!x.over, b.m)).join("")}`;
 }
 // From above, looking to the top of the picture. hand: the right hand; the left one mirrors it.
 function topView(p, x) {
-  const c = paintOf(x.hot), cx = 120, cy = 128, both = [1, -1].map(m => { const [e, h] = reach([cx + 24, cy], p.hand, 34, 32, p.eb ?? 1), flip = q => [cx + (q[0] - cx) * m, q[1]]; return { s: flip([cx + 24, cy]), e: flip(e), h: flip(h) }; });
-  return `${x.under ? x.under(both, p) : ""}${both.map(b => bone(c("fore"), 10, b.e, b.h) + bone(c("arm"), 12, b.s, b.e)).join("")}<path d="M${cx - 24} ${cy}L${cx + 24} ${cy}" stroke="${c("back")}" stroke-width="26" stroke-linecap="round"/>${x.hot.includes("chest") ? `<path d="M${cx - 20} ${cy - 8}L${cx + 20} ${cy - 8}" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>` : ""}${x.hot.includes("shoulder") ? both.map(b => ball(b.s, 9, "var(--accent)")).join("") : ""}${ball([cx, cy - 2], 13, "var(--muscle)")}${ball([cx, cy - 14], 3, "var(--muscle)")}${x.over ? x.over(both, p) : ""}`;
+  const c = paintOf(x.hot), cx = 120, cy = 128, both = [1, -1].map(m => { const [e, h] = reach([cx + 24, cy], p.hand, 34, 32, p.eb ?? 1), flip = q => [cx + (q[0] - cx) * m, q[1]]; return { s: flip([cx + 24, cy]), e: flip(e), h: flip(h), m }; });
+  return `${x.under ? x.under(both, p) : ""}${both.map(b => bone(c("fore"), 10, b.e, b.h) + bone(c("arm"), 12, b.s, b.e)).join("")}<path d="M${cx - 24} ${cy}L${cx + 24} ${cy}" stroke="${c("back")}" stroke-width="26" stroke-linecap="round"/>${x.hot.includes("chest") ? `<path d="M${cx - 20} ${cy - 8}L${cx + 20} ${cy - 8}" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>` : ""}${x.hot.includes("shoulder") ? both.map(b => ball(b.s, 9, "var(--accent)")).join("") : ""}${ball([cx, cy - 2], 13, "var(--muscle)")}${ball([cx, cy - 14], 3, "var(--muscle)")}${x.over ? x.over(both, p) : ""}${both.map(b => handAt(b.h, aim(b.e, b.h), x.fist ?? !!x.over, b.m)).join("")}`;
 }
 
 // The side plank from the front: the person faces us and lies on one side. up: how far the hip is lifted, on: the side that carries.
@@ -47,12 +51,12 @@ function sidePlankView(p) {
   const flip = q => (p.on === "rechts" ? [240 - q[0], q[1]] : q), B = (c, w, ...ps) => bone(c, w, ...ps.map(flip)), u = p.up, hip = [118, 157 - 18 * u], sh = [167, 133 - 8 * u], feet = [[42, 165], [44, 156]];
   const axis = Math.atan2(sh[1] - hip[1], sh[0] - hip[0]) / RAD, low = go(sh, axis + 90, 16), top = go(sh, axis - 90, 16), hipLow = go(hip, axis + 90, 9), hipTop = go(hip, axis - 90, 9), head = go(sh, axis, 25), elbow = [174, 166], hand = [top[0] - 3, top[1] - 52], mid = [(top[0] + hand[0]) / 2 + 1, (top[1] + hand[1]) / 2];
   const fill = `<path d="M${pt(flip(hipLow))}L${pt(flip(low))}L${pt(flip(top))}L${pt(flip(hipTop))}Z" fill="var(--muscle)" stroke="var(--muscle)" stroke-width="9" stroke-linejoin="round"/>`;
-  return `${rod([18, 172], [222, 172], 2)}${B("var(--track)", 13, hipLow, feet[0])}${B("var(--muscle)", 13, hipTop, feet[1])}${ball(flip([39, 163]), 7, "var(--track)")}${ball(flip([42, 154]), 7, "var(--muscle)")}${B("var(--muscle)", 8, sh, head)}${ball(flip(head), 11, "var(--muscle)")}${fill}${B("var(--accent)", 9, go(hipLow, axis, 3), go(hipLow, axis, 38))}${B("var(--muscle)", 11, low, elbow)}${B("var(--muscle)", 10, elbow, [191, 167])}${B("var(--muscle)", 11, top, mid)}${B("var(--muscle)", 9, mid, hand)}`;
+  return `${rod([18, 172], [222, 172], 2)}${B("var(--track)", 13, hipLow, feet[0])}${B("var(--muscle)", 13, hipTop, feet[1])}${ball(flip([39, 163]), 7, "var(--track)")}${ball(flip([42, 154]), 7, "var(--muscle)")}${B("var(--muscle)", 8, sh, head)}${ball(flip(head), 11, "var(--muscle)")}${fill}${B("var(--accent)", 9, go(hipLow, axis, 3), go(hipLow, axis, 38))}${B("var(--muscle)", 11, low, elbow)}${B("var(--muscle)", 10, elbow, [191, 167])}${B("var(--muscle)", 11, top, mid)}${B("var(--muscle)", 9, mid, hand)}${handAt(flip(hand), -90, false, p.on === "rechts" ? -1 : 1)}`;
 }
 // Lying on the back, seen from above, the head at the top. turn: how far the upper body bends to one side.
 function lyingView(p) {
   const hip = [120, 100], up = -90 + p.turn, sh = go(hip, up, 48), head = go(hip, up, 71), both = [1, -1].map(m => { const s = go(sh, up + 90 * m, 21), h = go(hip, up + 90 * m, 11), foot = [120 + 17 * m, 158], knee = [120 + 14 * m, 126], hand = [120 + (31 + (p.turn * m > 0 ? 1 : 3)) * m, 122 + p.turn * m * 1.9]; return { s, h, foot, knee, hand, el: [(s[0] + hand[0]) / 2 + 5 * m, (s[1] + hand[1]) / 2], m }; });
-  return `${pad([120, 50], [120, 130], 82)}${both.map(b => bone("var(--muscle)", 15, b.h, b.knee) + bone("var(--muscle)", 12, b.knee, b.foot) + ball([b.foot[0], b.foot[1] + 3], 7, "var(--muscle)")).join("")}${bone("var(--muscle)", 8, sh, head)}<path d="M${pt(both[1].s)}L${pt(both[0].s)}L${pt(both[0].h)}L${pt(both[1].h)}Z" fill="var(--muscle)" stroke="var(--muscle)" stroke-width="10" stroke-linejoin="round"/>${both.map(b => bone("var(--accent)", 8, [b.s[0] - 1 * b.m, b.s[1] + 17], [b.h[0] + 1 * b.m, b.h[1] - 4])).join("")}${ball(head, 12, "var(--muscle)")}${both.map(b => bone("var(--muscle)", 11, b.s, b.el) + bone("var(--muscle)", 9, b.el, b.hand)).join("")}`;
+  return `${pad([120, 50], [120, 130], 82)}${both.map(b => bone("var(--muscle)", 15, b.h, b.knee) + bone("var(--muscle)", 12, b.knee, b.foot) + ball([b.foot[0], b.foot[1] + 3], 7, "var(--muscle)")).join("")}${bone("var(--muscle)", 8, sh, head)}<path d="M${pt(both[1].s)}L${pt(both[0].s)}L${pt(both[0].h)}L${pt(both[1].h)}Z" fill="var(--muscle)" stroke="var(--muscle)" stroke-width="10" stroke-linejoin="round"/>${both.map(b => bone("var(--accent)", 8, [b.s[0] - 1 * b.m, b.s[1] + 17], [b.h[0] + 1 * b.m, b.h[1] - 4])).join("")}${ball(head, 12, "var(--muscle)")}${both.map(b => bone("var(--muscle)", 11, b.s, b.el) + bone("var(--muscle)", 9, b.el, b.hand) + handAt(b.hand, aim(b.el, b.hand), false, -b.m)).join("")}`;
 }
 
 // The wrist alone: the forearm lies still, the hand moves by h.
@@ -69,7 +73,7 @@ function curlView(p, x) {
 
 // Things to hold and to lie on.
 const turned = (p, deg, half) => [go(p, deg, -half), go(p, deg, half)];
-const bell = (h, deg = 0) => { const [p, q] = turned(h, deg, 9); return rod(p, q, 4) + ball(p, 6) + ball(q, 6); };
+const bell = (h, deg = 0) => { const [p, q] = turned(h, deg, 11); return rod(p, q, 4) + ball(p, 6) + ball(q, 6); };
 const plate = (h, r = 13) => ball(h, r) + ball(h, 3, "var(--box)");
 const grip = (h, deg = 0) => { const [p, q] = turned(h, deg, 6); return rod(p, q, 5); };
 const pad = (p, q, w = 8) => `<path d="M${pt(p)}L${pt(q)}" stroke="var(--track)" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -91,11 +95,11 @@ const DRAW = {
   "reverse-wrist-curls": { view: curlView, palm: -1, hot: [], zoom: "10 20 180 135", frames: [{ h: 34 }, { h: -26 }] },
   "griff-halten": { view: sideView, label: "Halten", hot: ["fore"], over: j => bell(j.hand, 0), frames: [{ hip: [118, 88], t: -90, n: -90, l: 88, s: 91, l2: 92, s2: 95, a: 88, f: 86, a2: 92, f2: 90 }] },
   "farmer-walk": { view: sideView, hot: ["fore"], loop: true, under: j => bell(j.hand2, 0), over: j => bell(j.hand, 0), frames: [[66, 80, 108, 122], [84, 94, 78, 132], [108, 122, 66, 80], [78, 132, 84, 94]].map(([l, s, l2, s2], i) => ({ hip: [118, i % 2 ? 87 : 90], t: -88, n: -89, l, s, l2, s2, ft: s > 100 ? 40 : 0, ft2: s2 > 100 ? 40 : 0, a: 88, f: 88, a2: 91, f2: 90 })) },
-  schulterheben: { view: frontView, hot: ["shoulder"], over: b => b.map(x => ball(x.h, 7)).join(""), frames: [{ a: 80, f: 86, up: 3 }, { a: 80, f: 86, up: -9 }] },
+  schulterheben: { view: frontView, hot: ["shoulder"], over: b => b.map(x => ball(x.h, 11)).join(""), frames: [{ a: 80, f: 86, up: 3 }, { a: 80, f: 86, up: -9 }] },
   butterfly: { view: topView, label: "Von oben", hot: ["chest"], under: () => pad([100, 150], [140, 150], 10), over: b => b.map(x => ball(x.h, 6)).join(""), frames: [{ hand: [204, 112] }, { hand: [128, 68] }] },
   "reverse-butterfly": { view: topView, label: "Von oben", hot: ["shoulder"], under: () => pad([104, 106], [136, 106], 10), over: b => b.map(x => ball(x.h, 6)).join(""), frames: [{ hand: [136, 66] }, { hand: [206, 122] }] },
   schulterdruecken: { view: frontView, hot: ["shoulder", "arm"], under: () => stool() + pad([120, 126], [120, 66], 34), over: b => b.map(x => grip(x.h, 90)).join(""), frames: [{ ...SIT, a: 42, f: -84 }, { ...SIT, a: -62, f: -98 }] },
-  seitheben: { view: frontView, hot: ["shoulder"], over: b => b.map(x => ball(x.h, 7)).join(""), frames: [{ a: 80, f: 84 }, { a: 6, f: 10 }] },
+  seitheben: { view: frontView, hot: ["shoulder"], over: b => b.map(x => ball(x.h, 11)).join(""), frames: [{ a: 80, f: 84 }, { a: 6, f: 10 }] },
   "face-pulls": { view: sideView, hot: ["shoulder"], under: j => rod([222, 20], [222, 171]) + cable([222, 46], j.hand), over: j => grip(j.hand, 90), frames: [{ ...STAND, foot: [116, 168], foot2: [92, 168], a: 0, f: -4, ka: 1 }, { ...STAND, foot: [116, 168], foot2: [92, 168], a: 0, f: -48, ka: -0.55 }] },
   schulterkreisen: { view: sideView, hot: ["shoulder"], loop: true, zoom: "60 0 100 75", over: () => `<path d="M156 40A10 10 0 0 0 136 40" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M131.500 35.500L136 41L141.500 36.500" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, frames: [[5, 1], [0, -6], [-5, 1], [0, 5]].map(([dx, dy]) => ({ ...STAND, a: 90, f: 86, dx, dy })) },
   rudern: { view: sideView, hot: ["back", "arm"], under: j => pad([62, 142], [108, 142]) + rod([84, 146], [84, 171]) + rod([222, 90], [222, 171]) + cable([222, 114], j.hand) + pad([168, 124], [174, 156], 6), over: j => grip(j.hand, 90), frames: [{ hip: [86, 128], t: -80, foot: [160, 146], a: 26, f: 10 }, { hip: [86, 128], t: -94, foot: [160, 146], a: 118, f: -8 }] },

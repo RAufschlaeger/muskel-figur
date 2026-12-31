@@ -1,16 +1,14 @@
-# Sicherheitslücke melden
+# Report a vulnerability
 
-Bitte **nicht** als öffentliches Issue. Öffne in diesem Repository **Security, Advisories, Report a vulnerability**. Die Meldung sieht nur der Betreuer des Projekts.
+Please **not** as a public issue. Open **Security, Advisories, Report a vulnerability** in this repository. Only the maintainer of the project sees the report.
 
-*English: Please report vulnerabilities privately through "Security, Advisories, Report a vulnerability" in this repository.*
+Helpful are: version of the app, what happens, and how to reproduce it. Please no real tokens, addresses or health data.
 
-Hilfreich sind: Version der App, was passiert, und wie man es nachstellt. Bitte keine echten Tokens, Adressen oder Gesundheitsdaten.
+This is a private project in spare time. There are no fixed response times. Only the latest version gets fixes.
 
-Das ist ein privates Projekt in der Freizeit. Feste Antwortzeiten gibt es nicht. Behoben wird immer nur die neueste Version.
+## What is protected
 
-## Was geschützt ist
-
-- Zugangsschlüssel liegen mit dem Android Keystore verschlüsselt auf dem Handy und gehen nur an die Adresse, die du einträgst.
-- Ohne https spricht die App nur mit Adressen im eigenen Netz.
-- Updates installiert Android nur, wenn sie mit demselben Schlüssel signiert sind. Das gilt auch für die Uhr.
-- Nachrichten zwischen Handy und Uhr kommen nur über die Google Play-Dienste an, und nur von der App mit demselben Schlüssel.
+- Access keys are on the phone, encrypted with the Android Keystore, and only go to the address you enter.
+- Without https the app only talks to addresses in your own network.
+- Android only installs updates that are signed with the same key. That goes for the watch too.
+- Messages between phone and watch only arrive through Google Play services, and only from the app with the same key.

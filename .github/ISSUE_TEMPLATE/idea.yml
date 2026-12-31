@@ -1,0 +1,16 @@
+name: Idea
+description: A new feature, exercise or interface
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "**This issue is public.** Write nothing about your health."
+  - type: textarea
+    id: what
+    attributes: { label: "What should the app be able to do, and what do you need it for?" }
+    validations: { required: true }
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribute
+      options: [{ label: I would like to build it myself }]

@@ -1,7 +1,7 @@
 {
   "name": "muskel-figur-backup",
   "version": "1.0.0",
-  "description": "Nimmt die Backups der App Muskel Figur an. Keine Abhängigkeiten.",
+  "description": "Takes the backups of the app Muskel Figur. No dependencies.",
   "license": "MIT",
   "private": true,
   "type": "module",

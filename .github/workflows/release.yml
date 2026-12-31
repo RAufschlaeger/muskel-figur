@@ -23,20 +23,20 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
-      - run: python dev.py pruefen
+      - run: python dev.py check
       - run: python test/logic.py
-      - name: Version und Schlüssel prüfen
+      - name: Check version and key
         if: startsWith(github.ref, 'refs/tags/v')
         env: { SIGNING_KEY: "${{ secrets.SIGNING_KEY }}" }
         run: |
-          grep -q "android:versionName=\"${GITHUB_REF_NAME#v}\"" AndroidManifest.xml || { echo "::error::Tag und versionName passen nicht zusammen."; exit 1; }
-          test -n "$SIGNING_KEY" || { echo "::error::Das Secret SIGNING_KEY fehlt. Siehe docs/ENTWICKELN-WINDOWS.md"; exit 1; }
-      - name: APK bauen
+          grep -q "android:versionName=\"${GITHUB_REF_NAME#v}\"" AndroidManifest.xml || { echo "::error::Tag and versionName do not match."; exit 1; }
+          test -n "$SIGNING_KEY" || { echo "::error::The secret SIGNING_KEY is missing. See docs/DEVELOP.md"; exit 1; }
+      - name: Build the APKs
         env: { SIGNING_KEY: "${{ startsWith(github.ref, 'refs/tags/v') && secrets.SIGNING_KEY || '' }}" }
         run: python make.py
-      - name: Signatur prüfen
+      - name: Check the signature
         run: for a in Muskel-Figur Muskel-Figur-Uhr; do "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose $a.apk || exit 1; done
-      - name: Erweiterung für Backups packen
+      - name: Pack the extension for backups
         run: cd openclaw-backup && zip -q ../muskel-figur-backup.zip index.js package.json openclaw.plugin.json
       - uses: actions/upload-artifact@v6
         if: startsWith(github.ref, 'refs/tags/v')
@@ -59,12 +59,12 @@ jobs:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - uses: actions/download-artifact@v7
-        with: { name: release, path: fertig }
+        with: { name: release, path: done }
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           { git log -1 --format=%s "$GITHUB_REF_NAME"; sed "s#REPO/#https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/#g" .github/release-notes.md; } > notes.md
-          gh release create "$GITHUB_REF_NAME" fertig/Muskel-Figur.apk fertig/Muskel-Figur-Uhr.apk fertig/muskel-figur-backup.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" done/Muskel-Figur.apk done/Muskel-Figur-Uhr.apk done/muskel-figur-backup.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file notes.md
   # The page in a browser, for pull requests.
   ui:
     if: github.event_name == 'pull_request'

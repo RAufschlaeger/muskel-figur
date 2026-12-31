@@ -1,68 +1,66 @@
 # Muskel Figur
 
-Krafttraining auf Android, mit Bedienung am Handgelenk. Ohne Konto, ohne Werbung, ohne eigenen Server.
+Strength training on Android, with controls on your wrist. No account, no ads, no server of its own. In English and German.
 
-*English: An open-source strength training app for Android phones and Wear OS watches, in English and German. No account, no ads, no tracking. The optional chat talks to your own OpenClaw agent. Contributions are welcome, in English too: [CONTRIBUTING.md](CONTRIBUTING.md).*
-
-| Geführtes Training | Bestwerte | Wochenrückblick | Chat, freiwillig |
+| Guided workout | Records | Weekly review | Chat, optional |
 |---|---|---|---|
-| ![Geführtes Training](docs/bild-training.png) | ![Bestwerte](docs/bild-vorschlag.png) | ![Wochenrückblick](docs/bild-fitness.png) | ![Chat](docs/bild-chat.png) |
+| ![Guided workout](docs/screen-training.png) | ![Records](docs/screen-records.png) | ![Weekly review](docs/screen-week.png) | ![Chat](docs/screen-chat.png) |
 
-![Bereit, Satz, Pause und Abschluss auf der Uhr](docs/bild-uhr.png)
+![Ready, set, rest and summary on the watch](docs/screen-watch.png)
 
-*Alle Werte auf den Bildern sind erfunden.*
+*All values in the pictures are invented.*
 
-## Was sie kann
+## What it does
 
-- **Training:** vom Sperrbildschirm starten, Übung für Übung mit Sätzen und Pausen, bewegte Anleitungen, eigene Übungen. Neue kann deine KI im Chat vorschlagen, mit Anleitung
-- **Vorschläge:** ein ganzes Training für ausgeruhte Muskeln, vom Aufwärmen am Boden bis zur Dehnung, für 45 bis 100 Minuten und mit passenden Gewichten. Auf Wunsch stellt es deine eigene KI zusammen
-- **Überblick:** Bestwerte, Wochenziel, Wochenrückblick, Trends und nach jedem Training ein Bild mit den beanspruchten Muskeln
-- **Uhr:** Satz speichern und Pause am Handgelenk
-- **Fitness:** Schritte, Schlaf, Puls, Gewicht und Aktivitäten aus Health Connect
-- **Alltag:** Haltungstipps, Haltungsfotos, Erinnerungen für Nahrungsergänzung und Tabletten, nach Wochentagen oder alle paar Tage
-- **Freiwillig:** Chat mit deiner eigenen KI, getippt oder gesprochen, Backup auf deinem eigenen Server
-- **Sprachen:** Deutsch und Englisch, auf Handy und Uhr
+- **Training:** start from the lock screen, exercise by exercise with sets and rests, animated guides, your own exercises. Your AI can suggest new ones in the chat, with a guide
+- **Suggestions:** a whole workout for rested muscles, from the warm-up on the floor to the stretch, for 45 to 100 minutes and with suitable weights. If you like, your own AI puts it together
+- **Overview:** records, weekly goal, weekly review, trends, and after every workout a picture with the muscles used
+- **Watch:** save sets and rest on your wrist
+- **Fitness:** steps, sleep, pulse, weight and activities from Health Connect
+- **Daily life:** posture tips, posture photos, reminders for food supplements and tablets, by weekday or every few days
+- **Optional:** chat with your own AI, typed or spoken, backup on your own server
+- **Languages:** German and English, on phone and watch. The app follows the language of your phone, or you choose one in the settings
 
-## Was du brauchst
+## What you need
 
-Entwickelt für das **Galaxy S24 Ultra** und die **Galaxy Watch 8**. Andere Geräte ab diesen Versionen sollten gehen, sind aber nicht getestet:
+Developed for the **Galaxy S24 Ultra** and the **Galaxy Watch 8**. Other devices from these versions on should work but are not tested:
 
-| Teil | Voraussetzung |
+| Part | Requirement |
 |---|---|
-| App auf dem Handy | Android 10 oder neuer |
-| Uhr-Werte | Android 14 oder neuer und Health Connect, zum Beispiel gefüllt von Samsung Health |
-| App auf der Uhr | Wear OS 3 oder neuer, verbunden mit dem Handy |
-| Chat und Backup | ein eigener [OpenClaw](https://github.com/openclaw/openclaw)-Server, erreichbar über Tailscale |
+| App on the phone | Android 10 or later |
+| Watch data | Android 14 or later and Health Connect, filled for example by Samsung Health |
+| App on the watch | Wear OS 3 or later, connected to the phone |
+| Chat and backup | your own [OpenClaw](https://github.com/openclaw/openclaw) server, reachable through Tailscale |
 
-**Die App arbeitet zurzeit nur mit diesen Schnittstellen zusammen.** Apple, Garmin, Fitbit und Cloud-Dienste wie ChatGPT sind nicht angebunden. Alles dazu und wie du eine neue ergänzt: [Schnittstellen](docs/SCHNITTSTELLEN.md)
+**The app only works with these interfaces at the moment.** Apple, Garmin, Fitbit and cloud services such as ChatGPT are not connected. All about it and how to add a new one: [Interfaces](docs/INTERFACES.md)
 
-## Installieren und aktualisieren
+## Install and update
 
-1. **Handy:** Öffne hier **Releases**, lade `Muskel-Figur.apk`, öffne die Datei und erlaube die Installation.
-2. **Uhr:** Die Uhr-App kommt beim ersten Mal über WLAN auf die Uhr. [So geht es Schritt für Schritt](docs/UHR.md)
+1. **Phone:** open **Releases** here, download `Muskel-Figur.apk`, open the file and allow the installation.
+2. **Watch:** the first time, the watch app gets to the watch over Wi-Fi. [Step by step](docs/WATCH.md)
 
-**Updates:** Beim ersten Start fragt die App, ob sie täglich bei GitHub nachsehen darf. Gibt es etwas Neues, zeigt sie eine Karte zum Antippen. Die passende Uhr-App steckt schon in der Handy-App: Tippe danach auf **Uhr aktualisieren**.
+**Updates:** At the first start the app asks whether it may look at GitHub once a day. If there is something new, it shows a card to tap. The matching watch app is part of the phone app: tap **Update watch** afterwards.
 
-Ausführlich, auch mit Obtainium und einer Übersicht aller Dateien: [Installieren und aktualisieren](docs/INSTALLIEREN.md)
+In detail, also with Obtainium and a list of all files: [Install and update](docs/INSTALL.md)
 
-## Chat, nur wenn du willst
+## Chat, only if you want
 
-Der Chat ist am Anfang **aus**. Ohne ihn fehlt nur die Seite „Chat“, alles andere bleibt gleich, und nichts geht an eine KI. Einschalten kannst du ihn hinter dem Schloss oben rechts. Er verbindet dich mit deinem eigenen OpenClaw-Agenten, zum Beispiel einem Gesundheits-Agenten `openclaw/health`: [Anleitung](docs/OPENCLAW.md)
+The chat is **off** at first. Without it only the page "Chat" is missing, everything else stays the same, and nothing goes to an AI. Turn it on behind the lock at the top right. It connects you to your own OpenClaw agent, for example a health agent `openclaw/health`: [Guide](docs/OPENCLAW.md)
 
-## Mitmachen
+## Contribute
 
-Du brauchst dafür kein Android Studio: Python und ein Browser reichen für die Vorschau, die APK baut GitHub.
+You do not need Android Studio: Python and a browser are enough for the preview, GitHub builds the APK.
 
-- [Mitmachen: vom Klonen bis zum Pull Request](CONTRIBUTING.md)
-- [Selbst veröffentlichen, zum Beispiel deinen eigenen Fork](docs/ENTWICKELN-WINDOWS.md)
-- [APK auf dem eigenen Rechner bauen](docs/BAUEN.md)
-- [Sicherheitslücke melden](SECURITY.md)
+- [Contributing: from cloning to the pull request](CONTRIBUTING.md)
+- [Publish yourself, for example your own fork](docs/DEVELOP.md)
+- [Build the APK on your own computer](docs/BUILD.md)
+- [Report a vulnerability](SECURITY.md)
 
-## Datenschutz und Rechtliches
+## Privacy and legal
 
-- Deine Daten bleiben auf deinem Handy: [Datenschutz](docs/DATENSCHUTZ.md)
-- Die App ist **kein Medizinprodukt**. Sie prüft keine Wechselwirkungen, stellt keine Diagnosen und ersetzt weder Arzt noch Apotheke: [Rechtliches](docs/RECHTLICHES.md)
+- Your data stays on your phone: [Privacy](docs/PRIVACY.md)
+- The app is **not a medical device**. It checks no interactions, makes no diagnoses and replaces neither doctor nor pharmacy: [Legal](docs/LEGAL.md)
 
-## Lizenz
+## License
 
-© 2026 Robert Aufschläger. [MIT-Lizenz](LICENSE): Du darfst den Code nutzen, ändern und weitergeben, solange dieser Hinweis und der Lizenztext dabei bleiben. In der App steckt kein fremder Code. Werkzeuge, Quellen und Marken: [THIRD_PARTY.md](THIRD_PARTY.md)
+© 2026 Robert Aufschläger. [MIT license](LICENSE): you may use, change and pass on the code as long as this notice and the license text stay with it. There is no code of others in the app. Tools, sources and trademarks: [THIRD_PARTY.md](THIRD_PARTY.md)

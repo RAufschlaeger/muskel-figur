@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Robert Aufschläger
 // SPDX-License-Identifier: MIT
-// POSTURE IN DAILY LIFE: small habits, each tied to something that happens anyway. Three stay for a week, each with a tick a day. Sources: docs/QUELLEN.md.
+// POSTURE IN DAILY LIFE: small habits, each tied to something that happens anyway. Three stay for a week, each with a tick a day. Sources: docs/SOURCES.md.
 // Kept as {focus, done: {day: [ids]}, once: [ids], turn, times: [minutes], lines: [texts for the reminder]}. Nudge.java reads times and lines.
 const FOCUS = { kopf: "Kopf nach vorn", schultern: "Runde Schultern", becken: "Hohlkreuz" };
 const HABITS = [ // id, focus, when, what, how

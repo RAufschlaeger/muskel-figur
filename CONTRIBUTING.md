@@ -1,104 +1,106 @@
-# Mitmachen
+# Contributing
 
-Schön, dass du helfen willst. *English is fine for issues and pull requests. The app speaks German and English: texts are written in German in the code, `lang/en.json` holds the English ones.*
+Great that you want to help. Issues and pull requests are welcome in English or German.
 
-## Ideen und Fehler
+## Ideas and bugs
 
-Öffne ein **Issue**. Bei Fehlern hilft ein Screenshot. **Schwärze vorher alles, was über dich und deine Gesundheit etwas verrät**, denn Issues sind öffentlich. Für größere neue Funktionen bitte erst ein Issue, dann der Code.
+Open an **issue**. For bugs a screenshot helps. **Black out everything that says something about you and your health first**, because issues are public. For larger new features please open an issue first, then write the code.
 
-Sicherheitslücken gehören nicht in ein Issue: [SECURITY.md](SECURITY.md)
+Vulnerabilities do not belong in an issue: [SECURITY.md](SECURITY.md)
 
-## Einrichten
+## Set up
 
-Du brauchst Git und Python ab 3.10. Unter Windows in der PowerShell:
+You need Git and Python 3.10 or later. On Windows in PowerShell:
 
 ```powershell
 winget install Git.Git
 winget install Python.Python.3.12
 ```
 
-Unter macOS und Linux nimmst du die Pakete deines Systems und schreibst `python3` statt `python`.
+On macOS and Linux take the packages of your system and write `python3` instead of `python`.
 
-1. Tippe oben auf dieser Seite auf **Fork**.
-2. Hol deinen Fork auf den Rechner, mit deinem Namen statt `DEIN-NAME`:
+1. Tap **Fork** at the top of this page.
+2. Get your fork onto your computer, with your name instead of `YOUR-NAME`:
 
 ```sh
-git clone https://github.com/DEIN-NAME/muskel-figur
+git clone https://github.com/YOUR-NAME/muskel-figur
 cd muskel-figur
 pip install -r requirements.txt
-git switch -c meine-idee
+git switch -c my-idea
 ```
 
-3. Starte die Vorschau:
+3. Start the preview:
 
 ```sh
-python dev.py vorschau
+python dev.py preview
 ```
 
-Der Browser zeigt die App mit erfundenen Daten. F12 und das Gerätesymbol schalten auf Handygröße. Nach jeder Änderung drückst du F5. Die Daten der Vorschau liegen nur in diesem Browser.
+The browser shows the app with invented data. F12 and the device icon switch to phone size. Press F5 after every change. The address with `/?en` at the end shows the English page. The data of the preview is only in this browser.
 
-## Beispiel: eine neue Übung
+## Texts: German in the code, English in a table
 
-1. **Eintragen** in `exercises.part.js`, in der passenden Gruppe: Kürzel, Name, Hinweis, Art, Muskeln.
+The app speaks both languages, and the German text is the key. In the code there is only German. `make.py` makes a second page from it with `lang/en.json` and stops if a text is missing. In Java, texts are in `Lang.t("…")`. What the code puts in is `{0}`, `{1}` and so on in the table: `"Satz {0} von {1}": "Set {0} of {1}"`. If a word needs different English in one file, put the file in front: `"page:Training"`. Texts only for the AI stay German, between `//<de` and `//de>`.
+
+You do not speak German? Write the text as well as a translator does, and say so in the pull request. `python lang.py` names every text that has no English yet.
+
+## Example: a new exercise
+
+1. **Enter it** in `exercises.part.js`, in the right group: id, name, note, kind, muscles.
 
 ```js
 ["klimmzug", "Klimmzüge", "Neutraler Griff", "r", ["lat", "bizeps"]]
 ```
 
-   Die Art ist `w` (Wiederholungen und kg), `r` (Wiederholungen), `s` (Sekunden), `h` (Sekunden und kg) oder `m` (Minuten). Der erste Muskel ist der Hauptmuskel. Die Kürzel der Muskeln stehen in `data.part.js`. Wird erst die eine und dann die andere Seite trainiert, gehört das Kürzel der Übung auch in `SIDED`.
+   The kind is `w` (reps and kg), `r` (reps), `s` (seconds), `h` (seconds and kg) or `m` (minutes). The first muscle is the main one. The ids of the muscles are in `data.part.js`. If one side is trained first and then the other, the id of the exercise also belongs in `SIDED`.
 
-2. **Zeichnen** in `anim.part.js` unter `DRAW`: Start- und Endhaltung als Winkel. Kopiere eine ähnliche Übung und ändere sie. Was die Buchstaben bedeuten, steht oben in der Datei.
-3. **Erklären** in derselben Datei unter `HOW`: drei Schritte und ein Satz, worauf man achten soll. In eigenen Worten, nicht abgeschrieben.
-4. Bei Übungen mit Gewicht: ein Startwert in `load.part.js`, vorsichtig geschätzt.
-5. Große Übungen für mehrere Muskeln, Aufwärmen und Dehnen: in die Listen am Anfang von `day.part.js`. Alles andere kommt von selbst in die Vorschläge.
-6. Auf Englisch: `python lang.py` nennt alle Texte, die in `lang/en.json` noch fehlen. Trag sie dort ein.
-7. Ansehen: **Übungen**, deine Übung, **So geht es**. Die Uhr bekommt die Zeichnung von selbst.
+2. **Draw it** in `anim.part.js` under `DRAW`: start and end position as angles. Copy a similar exercise and change it. The top of the file says what the letters mean.
+3. **Explain it** in the same file under `HOW`: three steps and one sentence on what to keep in mind. In your own words, not copied.
+4. For exercises with weight: a starting value in `load.part.js`, carefully estimated.
+5. Big exercises for several muscles, warm-ups and stretches: into the lists at the top of `day.part.js`. Everything else gets into the suggestions by itself.
+6. The English texts: `python lang.py` names them, enter them in `lang/en.json`.
+7. Look at it: **Exercises**, your exercise, **How to do it**. The watch gets the drawing by itself.
 
-## Beispiel: eine neue Funktion
+## Example: a new feature
 
-Neue Seiten sind Funktionen, die HTML zurückgeben. Knöpfe tragen `data-do="name"`, und unter diesem Namen steht eine Aktion. Am einfachsten siehst du es an einer kleinen Datei wie `about.part.js`. Was wo steht, zeigt die Tabelle in [docs/ENTWICKELN-WINDOWS.md](docs/ENTWICKELN-WINDOWS.md#wo-steht-was).
+New pages are functions that return HTML. Buttons carry `data-do="name"`, and an action has this name. A small file such as `about.part.js` shows it best. The table in [docs/DEVELOP.md](docs/DEVELOP.md#what-is-where) shows what is where.
 
-Braucht die Funktion Android, bekommt sie eine Methode in der Klasse `Bridge` (`MainActivity.java`) und dieselbe Methode als Attrappe in `test/phone.js`. Neue Dienste und Geräte: [docs/SCHNITTSTELLEN.md](docs/SCHNITTSTELLEN.md)
+If the feature needs Android, it gets a method in the class `Bridge` (`MainActivity.java`) and the same method as a stand-in in `test/phone.js`. New services and devices: [docs/INTERFACES.md](docs/INTERFACES.md)
 
-Mit Claude Code geht es auch: `CLAUDE.md` enthält die Regeln des Projekts.
+It works with Claude Code too: `CLAUDE.md` holds the rules of the project.
 
-## Texte auf Englisch
-
-Im Code steht nur Deutsch. `make.py` macht daraus mit `lang/en.json` eine zweite Seite und bricht ab, wenn ein Text fehlt. In Java stehen Texte in `Lang.t("…")`. Was der Code einsetzt, heißt in der Tabelle `{0}`, `{1}` und so weiter: `"Satz {0} von {1}": "Set {0} of {1}"`. Braucht ein Wort je Datei ein anderes Englisch, steht die Datei davor: `"page:Training"`. Texte nur für die KI bleiben Deutsch, zwischen `//<de` und `//de>`.
-
-## Prüfen
+## Check
 
 ```sh
-python lang.py                                         # fehlt etwas auf Englisch?
-python dev.py pruefen                                  # keine privaten Dateien dabei?
+python lang.py                                         # is any English missing?
+python dev.py check                                    # no private files?
 pip install -r requirements-dev.txt
 playwright install chromium
-python test/ui.py                                      # Oberfläche, wenige Minuten, am Ende "errors []"
-python test/logic.py                                   # nur nötig, wenn du Java änderst, braucht ein JDK ab 17
+python test/ui.py                                      # the pages, a few minutes, ends with "errors []"
+python test/logic.py                                   # only if you change Java, needs a JDK, 17 or later
 ```
 
-Kamera, Mitteilungen, Health Connect und die Uhr laufen nur auf echten Geräten. Schreib im Pull Request dazu, was du dort ausprobiert hast und was nicht.
+Camera, microphone, notifications, Health Connect and the watch only work on real devices. Say in the pull request what you tried there and what not.
 
-## Pull Request
+## Pull request
 
 ```sh
 git add -A
-git commit -m "Neue Übung: Klimmzüge"
-git push -u origin meine-idee
+git commit -m "New exercise: pull-ups"
+git push -u origin my-idea
 ```
 
-Öffne danach deinen Fork auf GitHub und tippe auf **Compare & pull request**. GitHub baut die App zur Probe. Eine APK zum Installieren entsteht erst mit der nächsten Version, denn nur der Projektschlüssel macht daraus ein Update.
+Then open your fork on GitHub and tap **Compare & pull request**. GitHub builds the app as a test. An APK to install only comes with the next version, because only the project key makes it an update.
 
-## Regeln
+## Rules
 
-- **Keine persönlichen Daten.** Keine echten Trainings-, Gesundheits- oder Zugangsdaten, auch nicht in Tests, Bildern und Commits. Dein Commit enthält Namen und E-Mail-Adresse: Unter **Settings, Emails** gibt dir GitHub eine anonyme Adresse.
-- **Nichts Medizinisches.** Die App wertet nicht aus, was jemand einnimmt oder ob jemand krank ist: keine Wechselwirkungen, Dosierungen, Diagnosen oder Warnungen vor Krankheiten. Damit würde sie zum Medizinprodukt, und das kann dieses Projekt nicht leisten.
-- **Nichts ungefragt ins Internet.** Alles, was Daten verschickt, ist am Anfang aus und erklärt sich vor dem Einschalten.
-- **Nur eigene oder frei lizenzierte Inhalte.** Keine kopierten Texte, Bilder, Symbole oder Bibliotheken ohne Rücksprache. Neues kommt in `THIRD_PARTY.md`.
-- **Aussagen mit Quelle.** Fakten zu Nahrung oder Training bekommen einen Beleg in `docs/QUELLEN.md`.
-- **Einfache Sprache.** Deutsch, per Du, kurze Sätze, und dasselbe auf Englisch.
-- **Alte Daten überleben.** Gespeicherte Namen und Formen nicht umbenennen.
+- **No personal data.** No real training, health or access data, also not in tests, pictures and commits. Your commit contains name and email address: under **Settings, Emails** GitHub gives you an anonymous one.
+- **Nothing medical.** The app does not evaluate what somebody takes or whether somebody is ill: no interactions, dosages, diagnoses or warnings about diseases. That would make it a medical device, and this project cannot provide for that.
+- **Nothing goes online unasked.** Everything that sends data is off at first and explains itself before it is turned on.
+- **Only your own or freely licensed content.** No copied texts, pictures, icons or libraries without asking first. New ones go into `THIRD_PARTY.md`.
+- **Claims with a source.** Facts about food or training get a reference in `docs/SOURCES.md`.
+- **Simple language.** Short sentences, in German (informal "du") and English. Docs, commits and comments in English.
+- **Old data survives.** Do not rename stored names and shapes.
 
-## Lizenz deiner Beiträge
+## License of your contributions
 
-Mit deinem Pull Request stellst du deinen Beitrag unter die [MIT-Lizenz](LICENSE) dieses Projekts und bestätigst, dass du das darfst. Du bleibst Urheber deines Beitrags, dein Name steht in der Versionsgeschichte. KI-Hilfe ist in Ordnung: Schreib es dazu und prüfe das Ergebnis selbst.
+With your pull request you put your contribution under the [MIT license](LICENSE) of this project and confirm that you may do so. You remain the author of your contribution, your name is in the version history. Help from an AI is fine: say so and check the result yourself.

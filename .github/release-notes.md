@@ -1,13 +1,11 @@
 
-## Welche Datei brauche ich?
+## Which file do I need?
 
-| Datei | Wofür |
+| File | What for |
 |---|---|
-| `Muskel-Figur.apk` | **App fürs Handy.** Für fast alle die einzige, die man braucht: laden, öffnen, installieren |
-| `Muskel-Figur-Uhr.apk` | **App für die Uhr**, nur beim ersten Mal. [So kommt sie auf die Uhr](REPO/docs/UHR.md#installieren), spätere Versionen schickt das Handy |
-| `muskel-figur-backup.zip` | Erweiterung für einen eigenen **OpenClaw-Server**, nur für [Backups](REPO/docs/BACKUP.md). Nicht fürs Handy |
-| Source code | Quellcode dieser Version, legt GitHub dazu. Nur zum [Mitmachen](REPO/CONTRIBUTING.md) |
+| `Muskel-Figur.apk` | **App for the phone.** For almost everybody the only one needed: download, open, install |
+| `Muskel-Figur-Uhr.apk` | **App for the watch**, only the first time. [How to get it onto the watch](REPO/docs/WATCH.md#install), the phone sends later versions |
+| `muskel-figur-backup.zip` | Extension for your own **OpenClaw server**, only for [backups](REPO/docs/BACKUP.md). Not for the phone |
+| Source code | Source code of this version, added by GitHub. Only for [contributing](REPO/CONTRIBUTING.md) |
 
-Schon installiert? Neue Version einfach darüber installieren, die Daten bleiben. Mehr dazu: [Installieren und aktualisieren](REPO/docs/INSTALLIEREN.md)
-
-*English: Install `Muskel-Figur.apk` on your phone. The other files are for the watch and for backups on your own OpenClaw server.*
+Already installed? Just install the new version over it, your data stays. The app speaks English and German. More: [Install and update](REPO/docs/INSTALL.md)

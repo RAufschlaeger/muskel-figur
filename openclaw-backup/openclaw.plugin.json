@@ -1,7 +1,7 @@
 {
   "id": "muskel-figur-backup",
   "name": "Muskel Figur Backup",
-  "description": "Nimmt die Backups der App Muskel Figur an und gibt sie ihr wieder.",
+  "description": "Takes the backups of the app Muskel Figur and gives them back to it.",
   "version": "1.0.0",
   "activation": { "onStartup": true },
   "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }

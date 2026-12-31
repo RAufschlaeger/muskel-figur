@@ -1,17 +1,16 @@
-# Hinweise für Claude Code
+# Notes for Claude Code
 
-Android-App ohne Gradle und ohne Bibliotheken: eine Seite in einer WebView (`page.html` und die `*.part.js`, zusammengesetzt von `make.py`), dazu wenig Java in `src/`. Texte im Code auf Deutsch, kurze Sätze, per Du, keine Gedankenstriche.
+Android app without Gradle and without libraries: one page in a WebView (`page.html` and the `*.part.js`, put together by `make.py`), plus a little Java in `src/`. Docs, comments and commits in English, short sentences, no em dashes.
 
-- **Englisch:** Jeder neue Text braucht einen Eintrag in `lang/en.json`, sonst bricht `make.py` ab. `python lang.py` nennt, was fehlt. In Java Texte immer mit `Lang.t("…")`. Zahlen, Daten und CSV gehen über `DOT`, `LOC`, `CELL`, `dateOf()`, `num()` und `Lang.comma()`. Namen von Gruppen und Aktivitäten sind Schlüssel in den Daten und bleiben Deutsch: anzeigen mit `shown()`, vergleichen mit `LIFT`, `EVERY`. Texte nur für die KI stehen zwischen `//<de` und `//de>`.
-
-- Nie persönliche oder Gesundheitsdaten, Schlüssel, Tokens oder echte Adressen ins Repository. Testdaten sind erfunden (`test/personal.js`). `python dev.py pruefen` vor jedem Commit.
-- Keine fremden Bibliotheken, Icons oder Texte ohne Rücksprache. Neue in `THIRD_PARTY.md` eintragen.
-- Alles, was die Seite zeigt und nicht aus dem Code stammt, durch `esc()`.
-- Die Brücke zum Handy ist `Phone` (Klasse `Bridge` in `MainActivity.java`). Neue Methoden auch in `test/phone.js` nachbilden.
-- `uhr/` ist die App für die Uhr: ohne eigene Daten, gezeichnet in `Face.java`, der Körper in `Body.java` (Formen macht `make.py` aus `data.part.js`), die bewegte Übung in `Moves.java` (Posen aus `watch.part.js`). Was sie zeigt, kommt aus `Peer.state()` des Handys. `Wear.java` und `WearIn.java` stecken in beiden Apps. Neue Felder nur ergänzen, denn die Uhr wird seltener aktualisiert. Die Uhr-APK steckt als `assets/uhr.apk` in der Handy-App und geht in einer Nachricht an die Uhr (`Peer.update`, `Fresh.java`), deshalb höchstens 95 KB.
-- Gespeicherte Daten müssen Updates überstehen: Schlüssel und Formen in den SharedPreferences nicht umbenennen.
-- **Kein Medizinprodukt werden:** Die App wertet nicht aus, was jemand einnimmt (Wechselwirkungen, Mengen, Gegenanzeigen), und stellt keine Diagnosen. Verglichen werden nur Regeln, die jemand selbst in seine Datei geschrieben hat. Hinweise zu Nahrungsergänzung sind für alle gleich und haben eine Quelle in `docs/QUELLEN.md`.
-- Alles, was Daten verschickt, ist am Anfang aus: Chat (`chatOn()`), Backup, Suche nach Updates. Neue Schnittstellen: `docs/SCHNITTSTELLEN.md`.
-- Neue Dateien beginnen mit `SPDX-FileCopyrightText: 2026 Robert Aufschläger` und `SPDX-License-Identifier: MIT`.
-- Prüfen: `python lang.py`, `python test/logic.py`, `python test/ui.py`. Ansehen: `python dev.py vorschau`. Neue Version: `python dev.py version X.Y "Text"`, nur auf Wunsch.
-- minSdk 29, targetSdk 34, Java-8-Syntax.
+- **Two languages:** Texts of the app are German in the code (short sentences, informal "du") and English in `lang/en.json`. Every new text needs an entry there, otherwise `make.py` stops. `python lang.py` names what is missing. In Java always `Lang.t("…")`. Numbers, dates and CSV go through `DOT`, `LOC`, `CELL`, `dateOf()`, `num()` and `Lang.comma()`. Names of groups and activities are keys in the data and stay German: show them with `shown()`, compare with `LIFT`, `EVERY`. Texts only for the AI are between `//<de` and `//de>`. The language follows the phone unless one is chosen in the settings (`Lang.java`).
+- Never put personal or health data, keys, tokens or real addresses into the repository. Test data is invented (`test/personal.js`). `python dev.py check` before every commit.
+- No libraries, icons or texts of others without asking. New ones go into `THIRD_PARTY.md`.
+- Everything the page shows that does not come from the code goes through `esc()`.
+- The bridge to the phone is `Phone` (class `Bridge` in `MainActivity.java`). Rebuild new methods in `test/phone.js` as well.
+- `uhr/` is the app for the watch: no data of its own, drawn in `Face.java`, the body in `Body.java` (`make.py` makes the shapes from `data.part.js`), the moving exercise in `Moves.java` (poses from `watch.part.js`, all poses of one exercise need the same number of shapes). What it shows comes from `Peer.state()` of the phone. `Wear.java` and `WearIn.java` are in both apps. Only add new fields, because the watch is updated less often. The watch APK is `assets/uhr.apk` in the phone app and goes to the watch in one message (`Peer.update`, `Fresh.java`), so 95 KB at most.
+- Stored data has to survive updates: do not rename keys and shapes in the SharedPreferences.
+- **Do not become a medical device:** The app does not evaluate what somebody takes (interactions, amounts, contraindications) and makes no diagnoses. It only compares rules that somebody wrote into their own file. Notes on food supplements are the same for everybody and have a source in `docs/SOURCES.md`.
+- Everything that sends data is off at first: chat (`chatOn()`), backup, looking for updates. New interfaces: `docs/INTERFACES.md`.
+- New files start with `SPDX-FileCopyrightText: 2026 Robert Aufschläger` and `SPDX-License-Identifier: MIT`.
+- Check: `python lang.py`, `python test/logic.py`, `python test/ui.py`. Look: `python dev.py preview`. New version: `python dev.py version X.Y "Text"`, only when asked.
+- minSdk 29, targetSdk 34, Java 8 syntax.
