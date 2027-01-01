@@ -19,6 +19,7 @@ import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.BodyFatRecord;
 import android.health.connect.datatypes.DistanceRecord;
+import android.health.connect.datatypes.ElevationGainedRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.FloorsClimbedRecord;
 import android.health.connect.datatypes.HeartRateRecord;
@@ -29,6 +30,8 @@ import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.RespiratoryRateRecord;
 import android.health.connect.datatypes.RestingHeartRateRecord;
 import android.health.connect.datatypes.SleepSessionRecord;
+import android.health.connect.datatypes.SpeedRecord;
+import android.health.connect.datatypes.StepsCadenceRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.Vo2MaxRecord;
 import android.health.connect.datatypes.WeightRecord;
@@ -40,6 +43,7 @@ import java.time.Period;
 import java.time.ZoneId;
 import java.time.zone.ZoneOffsetTransition;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +61,7 @@ import org.json.JSONObject;
 final class Health {
     static final String HISTORY = "android.permission.health.READ_HEALTH_DATA_HISTORY";
     static final String[] ASK = {"READ_STEPS", "READ_EXERCISE", "READ_DISTANCE", "READ_HEART_RATE", "READ_RESTING_HEART_RATE", "READ_HEART_RATE_VARIABILITY", "READ_SLEEP", "READ_OXYGEN_SATURATION",
-            "READ_RESPIRATORY_RATE", "READ_ACTIVE_CALORIES_BURNED", "READ_FLOORS_CLIMBED", "READ_VO2_MAX", "READ_WEIGHT", "READ_BODY_FAT", "READ_HEALTH_DATA_HISTORY"};
+            "READ_RESPIRATORY_RATE", "READ_ACTIVE_CALORIES_BURNED", "READ_FLOORS_CLIMBED", "READ_VO2_MAX", "READ_SPEED", "READ_ELEVATION_GAINED", "READ_WEIGHT", "READ_BODY_FAT", "READ_HEALTH_DATA_HISTORY"};
     private static final Executor DIRECT = ForkJoinPool.commonPool();
     private static boolean running;
 
@@ -147,6 +151,9 @@ final class Health {
             sport = sessions(m, sport, start, end, failed);
             Store.put(c, "sport", sport.toString());
             details(c, m, sport, failed);
+            Store.put(c, "sport", sport.toString());
+            if (more) for (int n = 0; n < sport.length(); n++) sport.getJSONObject(n).remove("rk"); // may now show more
+            runs(c, m, sport);
             Store.put(c, "sport", sport.toString());
         }
         if (failed.isEmpty()) Store.prefs(c).edit().putString("hcDay", today.toString()).putString("hcGranted", granted.toString()).commit();
@@ -272,7 +279,7 @@ final class Health {
                         .put("end", r.getEndTime().toEpochMilli()).put("o", r.getMetadata().getDataOrigin().getPackageName());
                 if (r.getTitle() != null) o.put("n", r.getTitle().toString());
                 JSONObject k = known.get(o.getString("id"));
-                if (k != null && k.getLong("end") == o.getLong("end")) for (String key : new String[] {"d", "p", "x", "a", "k"}) if (k.has(key)) o.put(key, k.get(key));
+                if (k != null && k.getLong("end") == o.getLong("end")) for (String key : new String[] {"d", "p", "x", "a", "k", "r", "rk"}) if (k.has(key)) o.put(key, k.get(key));
                 out.put(o);
             }
             return out;
@@ -313,6 +320,78 @@ final class Health {
                 if (System.currentTimeMillis() - o.getLong("end") > 2 * 86400000L) o.put("k", 1); // young ones may still get more from the watch
             } catch (Exception e) {
                 return;
+            }
+        }
+    }
+
+    /** What an app wrote during the workout; of another app only if its own has nothing. */
+    private static <T extends Record> List<T> during(HealthConnectManager m, Class<T> type, JSONObject o) throws Exception {
+        List<T> all = all(m, type, Instant.ofEpochMilli(o.getLong("at")), Instant.ofEpochMilli(o.getLong("end"))), own = new ArrayList<>();
+        for (T r : all) if (r.getMetadata().getDataOrigin().getPackageName().equals(o.optString("o"))) own.add(r);
+        return own.isEmpty() ? all : own;
+    }
+
+    private static List<double[]> sorted(List<double[]> l, JSONObject o) throws JSONException {
+        long a = o.getLong("at"), b = o.getLong("end");
+        l.removeIf(v -> v[0] < a || v[0] > b);
+        l.sort(Comparator.comparingDouble(v -> v[0]));
+        return l;
+    }
+
+    /** Pulse over time, kilometers, steps and climb of the workouts of the last 60 days, as "r". The route stays where it is. */
+    private static void runs(Context c, HealthConnectManager m, JSONArray sport) throws JSONException {
+        int left = 20;
+        long now = System.currentTimeMillis();
+        List<JSONObject> newest = new ArrayList<>();
+        for (int n = 0; n < sport.length(); n++) newest.add(sport.getJSONObject(n));
+        newest.sort(Comparator.comparingLong(o -> -o.optLong("at")));
+        for (JSONObject o : newest) {
+            long at = o.getLong("at"), end = o.getLong("end");
+            if (left == 0 || now - end > 60 * 86400000L) return;
+            if (o.has("rk") || end <= at || end - at > 86400000L) continue;
+            left--;
+            try {
+                JSONObject r = new JSONObject();
+                List<double[]> pulse = new ArrayList<>(), speed = new ArrayList<>(), way = new ArrayList<>();
+                if (has(c, "READ_HEART_RATE")) for (HeartRateRecord h : during(m, HeartRateRecord.class, o)) for (HeartRateRecord.HeartRateSample s : h.getSamples()) pulse.add(new double[] {s.getTime().toEpochMilli(), s.getBeatsPerMinute()});
+                sorted(pulse, o);
+                if (pulse.size() > 2) {
+                    JSONArray h = new JSONArray();
+                    for (int v : Run.curve(pulse, at, end)) h.put(v);
+                    r.put("h", h).put("hs", Run.step(at, end));
+                }
+                if (has(c, "READ_SPEED")) for (SpeedRecord h : during(m, SpeedRecord.class, o)) for (SpeedRecord.SpeedRecordSample s : h.getSamples()) speed.add(new double[] {s.getTime().toEpochMilli(), s.getSpeed().getInMetersPerSecond()});
+                Run run = Run.of(Run.stretches(sorted(speed, o)), pulse, o.optDouble("d", 0));
+                if (run == null && has(c, "READ_DISTANCE")) {
+                    for (DistanceRecord d : during(m, DistanceRecord.class, o)) way.add(new double[] {d.getStartTime().toEpochMilli(), d.getEndTime().toEpochMilli(), d.getDistance().getInMeters()});
+                    run = Run.of(sorted(way, o), pulse, o.optDouble("d", 0));
+                }
+                if (run != null) {
+                    JSONArray km = new JSONArray();
+                    for (int[] k : run.km) km.put(new JSONArray().put(k[0]).put(k[1]));
+                    r.put("km", km).put("mv", run.moving);
+                    if (run.rest != null) r.put("rest", new JSONArray().put(run.rest[0]).put(run.rest[1]).put(run.rest[2]));
+                }
+                TimeRangeFilter range = new TimeInstantRangeFilter.Builder().setStartTime(Instant.ofEpochMilli(at)).setEndTime(Instant.ofEpochMilli(end)).build();
+                if (has(c, "READ_STEPS")) {
+                    Long steps = within(m, StepsRecord.STEPS_COUNT_TOTAL, range);
+                    if (steps != null && steps > 0) r.put("st", steps);
+                    double sum = 0;
+                    int n = 0;
+                    for (StepsCadenceRecord h : during(m, StepsCadenceRecord.class, o)) for (StepsCadenceRecord.StepsCadenceRecordSample s : h.getSamples()) if (s.getRate() > 0) {
+                        sum += s.getRate();
+                        n++;
+                    }
+                    if (n > 2) r.put("c", Math.round(sum / n));
+                }
+                if (has(c, "READ_ELEVATION_GAINED")) {
+                    android.health.connect.datatypes.units.Length v = within(m, ElevationGainedRecord.ELEVATION_GAINED_TOTAL, range);
+                    if (v != null) o.put("r", r.put("e", Math.round(v.getInMeters())));
+                }
+                o.put("r", r);
+                if (now - end > 2 * 86400000L) o.put("rk", 1);
+            } catch (Exception e) {
+                return; // the phone limits how much an app may read: the rest comes at the next time
             }
         }
     }

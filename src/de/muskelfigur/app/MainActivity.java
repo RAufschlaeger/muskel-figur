@@ -219,7 +219,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         public String fit() {
             SharedPreferences p = Store.prefs(a);
             return "{\"supported\":" + (Build.VERSION.SDK_INT >= 34) + ",\"connected\":" + linked(a) + ",\"history\":" + (Build.VERSION.SDK_INT >= 34 && Health.has(a, Health.HISTORY))
-                    + ",\"days\":" + p.getString("vitals", "{}") + ",\"sport\":" + p.getString("sport", "[]") + ",\"at\":" + p.getLong("hcAt", 0) + ",\"error\":" + org.json.JSONObject.quote(p.getString("hcError", "")) + "}";
+                    + ",\"detail\":" + (Build.VERSION.SDK_INT >= 34 && Health.has(a, "READ_SPEED")) + ",\"days\":" + p.getString("vitals", "{}") + ",\"sport\":" + p.getString("sport", "[]") + ",\"at\":" + p.getLong("hcAt", 0) + ",\"error\":" + org.json.JSONObject.quote(p.getString("hcError", "")) + "}";
         }
 
         @JavascriptInterface

@@ -34,7 +34,7 @@ If you download the app or write an issue, the privacy statement of GitHub appli
 
 ## Permissions
 
-- **Health Connect:** read only, and only what you allow there. You can take it back in the settings of Health Connect at any time.
+- **Health Connect:** read only, and only what you allow there. For workouts of the last 60 days this includes pulse, pace, steps and climb over time. The app does not read the route. You can take it back in the settings of Health Connect at any time. If you share **Workouts and history** in the chat, your AI gets these details too.
 - **Camera:** only on the page for posture photos and for photos you take yourself. The phone itself checks light and tilt, the text-to-speech of your phone reads the instructions.
 - **Microphone:** only in the chat and only after you tap the microphone. You are asked only then. The app records nothing: it only gets the text from the phone. The text-to-speech of your phone reads answers to spoken questions aloud, which you can turn off at the top of the chat.
 - **Notifications and exact alarms:** for workout, rest and reminders. Names of remedies only show on the lock screen if you turn that on.

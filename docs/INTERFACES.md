@@ -4,7 +4,7 @@ Workouts, exercises, suggestions, records and reminders run entirely on the phon
 
 | What for | Interface | At first | Code |
 |---|---|---|---|
-| Steps, sleep, pulse, activities, weight | **Health Connect**, read only. The values come from the app of your watch, for example Samsung Health | off | `Health.java`, `fit.part.js` |
+| Steps, sleep, pulse, activities with pace and climb, weight | **Health Connect**, read only. The values come from the app of your watch, for example Samsung Health | off | `Health.java`, `Run.java`, `fit.part.js` |
 | App on the watch | **Wear OS** through the Data Layer of Google Play services | only with the watch app installed | `Wear.java`, `WearIn.java`, `Peer.java`, `uhr/` |
 | Chat, discussing photos, sharing entries | **OpenClaw** gateway through `/v1/chat/completions`, for example with the agent `openclaw/health` | off | `Chat.java`, `chat.part.js`, `entry.part.js` |
 | Talking and reading aloud | **Speech recognition and text-to-speech of Android**. From Android 12 on the phone itself where it can, otherwise through its speech service after you agree | at the tap of a button | `Listen.java`, `Speak.java`, `voice.part.js` |

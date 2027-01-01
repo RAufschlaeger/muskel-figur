@@ -37,7 +37,7 @@ function facts() {
     if (S.start) out.push(`Gerade läuft ein Training seit ${Math.round((Date.now() - S.start) / 60000)} min.`);
     if (tipsOn()) { const p = taken() || dayPlan(); if (p.length) out.push(`${taken() ? "Übernommener Plan" : "Vorschlag der App"} für heute: ${p.map(e => e.n).join(", ")}.`); }
     const sport = F.sport.filter(x => kindOf(x) !== LIFT), near = sport.filter(x => daysAgo(x.at) < 21).slice(0, 15);
-    if (near.length) out.push("AKTIVITÄTEN der letzten 3 Wochen:\n" + near.map(x => `- ${d(x.at)}: ${kindOf(x)}, ${Math.round((x.end - x.at) / 60000)} min${km(x.d)}${x.p ? `, Puls ${x.p}` : ""}`).join("\n"));
+    if (near.length) out.push("AKTIVITÄTEN der letzten 3 Wochen:\n" + near.map((x, i) => `- ${d(x.at)}, ${clock(x.at)}: ${kindOf(x)}, ${Math.round((x.end - x.at) / 60000)} min${km(x.d)}${sportFacts(x, i < 3)}`).join("\n"));
     const old = sport.filter(x => daysAgo(x.at) < 91), kinds = [...new Set(old.map(kindOf))];
     if (kinds.length) out.push("In den letzten 3 Monaten: " + kinds.map(k => { const l = old.filter(x => kindOf(x) === k); return `${k} ${l.length}×${km(l.reduce((t, x) => t + (x.d || 0), 0))}`; }).join("; ") + ".");
   }

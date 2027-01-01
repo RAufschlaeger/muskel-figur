@@ -1591,5 +1591,21 @@
 "Alle Tipps ansehen": "See all tips",
 "{0} für Schreibtisch, unterwegs und zu Hause": "{0} for desk, on the go and at home",
 "An die 3 erinnern": "Remind me of these 3",
-"Weitere Erinnerungen": "More reminders"
+"Weitere Erinnerungen": "More reminders",
+"Puls von {0} bis {1}": "Pulse from {0} to {1}",
+"Puls im Verlauf": "Pulse over time",
+"Mehr Details erlauben": "Allow more details",
+"Tempo und Höhenmeter, dann zeigt die App auch jeden Kilometer.": "Pace and climb, then the app also shows each kilometer.",
+"Strecke": "Distance",
+"Tempo": "Pace",
+"Puls, Schnitt": "Pulse, average",
+"Puls, höchster": "Pulse, highest",
+"Höhenmeter": "Climb",
+"Schritte/min": "Steps/min",
+"Pausen": "Pauses",
+"Grün ist der schnellste Kilometer. Pausen sind herausgerechnet.": "Green is the fastest kilometer. Pauses are left out.",
+"Jeder Kilometer": "Each kilometer",
+"{0}Puls": "{0}Pulse",
+"Zu einzelnen Kilometern steht in Health Connect nichts. Prüfe in Samsung Health unter Einstellungen, Health Connect, ob auch Geschwindigkeit erlaubt ist.": "Health Connect has nothing about single kilometers here. Check in Samsung Health under Settings, Health Connect, whether speed is allowed too.",
+"Kurven und Kilometer liest die App nur für die letzten 60 Tage.": "The app reads curves and kilometers only for the last 60 days."
 }

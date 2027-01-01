@@ -91,7 +91,7 @@ The German names of the commands from before version 4.8 (`vorschau`, `pruefen`,
 | `keep.part.js` | Saving the workout picture and sending it to the agent |
 | `load.part.js` | Starting weights from age, body weight and related exercises |
 | `health.part.js`, `tips.part.js` | Intake, weight, when to take something |
-| `fit.part.js` | Watch values, trends and activities |
+| `fit.part.js` | Watch values, trends, activities and the page of one workout (`Run.java` works out the kilometers) |
 | `chat.part.js`, `picture.part.js`, `photo.part.js` | Chat, pictures in answers, own photos, sharing with the agent |
 | `posture.part.js` | Posture in daily life: tips, habits and reminders (`Nudge.java` rings them) |
 | `backup.part.js`, `openclaw-backup/` | Backup: page in the app and extension for the server |
